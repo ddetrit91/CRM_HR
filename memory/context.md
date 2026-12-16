@@ -1,0 +1,2 @@
+# Context
+Office CRM for a web studio. Statuses: off / out / in. Exit reasons: lunch, request, personal, end_of_day (ends the day). Workday starts 09:00, 5 min grace (09:05 on time), TZ Asia/Tashkent. Lateness counts Mon-Fri only (holidays not handled). Location recorded only between arrival and departure. All people are fictional. UI languages: ru, uz (Latin). Details: SPEC.md, PRD.md, CLAUDE.md.

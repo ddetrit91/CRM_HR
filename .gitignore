@@ -1,0 +1,26 @@
+# deps / build
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+.credentials.local.txt
+.claude/settings.local.json
+
+# local data and logs
+data/
+*.db
+*.sqlite
+logs/
+*.log

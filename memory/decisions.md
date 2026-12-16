@@ -1,0 +1,14 @@
+# Decisions
+- **libsql instead of better-sqlite3**: better-sqlite3 has no prebuilt binary for Node 20 on Windows and needs Visual Studio to compile. @libsql/client ships prebuilt binaries, same SQLite file, can move to Turso later.
+- **No Drizzle yet**: plain SQL in src/lib/db.ts is enough for now; add an ORM when the schema grows.
+- **scrypt (node:crypto) for passwords**: no native dependency; format `scrypt$N$r$p$salt$hash`.
+- **Auth checks in every page/action** (requireUser/requireAdmin), not only layouts (layouts do not re-run on navigation).
+- **Employees see colleagues' current status only**, not their history (user confirmed).
+- **Seed passwords are random** and written only to .credentials.local.txt.
+- **Theme**: light + dark switchable (user choice), class `dark` on <html>, saved in localStorage.
+- **Forgotten day**: if "end of day" was not pressed, the day is closed on the next date as `forgotten` with no leave time (nothing is recorded after).
+- **Reopen day** is admin-only and only for today's `end_of_day` closure.
+- **Lateness is by whole minutes**: any time within 09:05:xx is on time.
+- **Minimal clients/requests tables + demo rows** exist so "visit request" can be bound; their pages are not built yet.
+- **Session tied to password**: JWT carries a fingerprint of the password hash, so a password reset signs out old sessions.
+- **Write queue** (`serialized` in src/lib/db.ts): one write transaction at a time, avoids SQLITE_BUSY.

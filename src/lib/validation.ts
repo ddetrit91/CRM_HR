@@ -1,0 +1,54 @@
+export type FieldErrors = Partial<Record<'fullName' | 'position' | 'login' | 'password' | 'role' | 'language' | 'seat', string>>;
+
+export type ParsedEmployee = {
+  fullName: string;
+  position: string;
+  login: string;
+  password: string;
+  role: 'admin' | 'employee';
+  language: 'ru' | 'uz';
+  seatId: number | null;
+};
+
+const LOGIN_RE = /^[a-z0-9._-]{3,32}$/i;
+
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 128;
+
+// Error values are message keys (errors.<key>), translated in the UI.
+export function parseEmployeeForm(fd: FormData, { passwordRequired }: { passwordRequired: boolean }) {
+  const get = (k: string) => String(fd.get(k) ?? '').trim();
+  const errors: FieldErrors = {};
+
+  const fullName = get('fullName');
+  const position = get('position');
+  const login = get('login');
+  const password = String(fd.get('password') ?? '');
+  const role = get('role');
+  const language = get('language');
+  const seatRaw = get('seat');
+
+  if (fullName.length < 2 || fullName.length > 80) errors.fullName = 'nameLength';
+  if (position.length < 2 || position.length > 80) errors.position = 'positionLength';
+  if (!LOGIN_RE.test(login)) errors.login = 'loginFormat';
+  if (role !== 'admin' && role !== 'employee') errors.role = 'invalid';
+  if (language !== 'ru' && language !== 'uz') errors.language = 'invalid';
+
+  if (password || passwordRequired) {
+    if (password.length < PASSWORD_MIN) errors.password = 'passwordShort';
+    else if (password.length > PASSWORD_MAX) errors.password = 'passwordLong';
+  }
+
+  let seatId: number | null = null;
+  if (seatRaw) {
+    const n = Number(seatRaw);
+    if (Number.isInteger(n) && n > 0) seatId = n;
+    else errors.seat = 'invalid';
+  }
+
+  if (Object.keys(errors).length) return { ok: false as const, errors };
+  return {
+    ok: true as const,
+    value: { fullName, position, login, password, role, language, seatId } as ParsedEmployee,
+  };
+}

@@ -1,0 +1,106 @@
+{
+  "app": {
+    "name": "Ofis-CRM",
+    "tagline": "Ofisda kim qayerda — bir qarashda"
+  },
+  "login": {
+    "title": "Kirish",
+    "subtitle": "Login va parolni kiriting",
+    "login": "Login",
+    "password": "Parol",
+    "submit": "Kirish",
+    "show": "Parolni ko‘rsatish",
+    "hide": "Parolni yashirish"
+  },
+  "nav": {
+    "dashboard": "Kim qayerda",
+    "employees": "Xodimlar",
+    "logout": "Chiqish",
+    "theme": "Mavzu",
+    "language": "Til",
+    "me": "Mening kunim"
+  },
+  "dashboard": {
+    "title": "Kim qayerda",
+    "subtitle": "Xodimlarning hozirgi holati",
+    "empty": "Hozircha xodimlar yo‘q",
+    "noSeat": "Ish joyi belgilanmagan",
+    "reopen": "Kunni qaytarish"
+  },
+  "employees": {
+    "title": "Xodimlar",
+    "add": "Xodim qo‘shish",
+    "edit": "O‘zgartirish",
+    "newTitle": "Yangi xodim",
+    "editTitle": "Xodimni o‘zgartirish",
+    "name": "Ism",
+    "position": "Lavozim",
+    "login": "Login",
+    "password": "Parol",
+    "passwordHintNew": "Kamida 8 ta belgi",
+    "passwordHintEdit": "O‘zgartirmaslik uchun bo‘sh qoldiring",
+    "role": "Rol",
+    "language": "Interfeys tili",
+    "seat": "Ish joyi",
+    "noSeat": "Joysiz",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "seatTakenSuffix": "band"
+  },
+  "roles": {
+    "admin": "Admin",
+    "employee": "Xodim"
+  },
+  "status": {
+    "off": "Ishda emas",
+    "out": "Ofisdan tashqarida",
+    "in": "Ofisda"
+  },
+  "errors": {
+    "invalid": "Noto‘g‘ri qiymat",
+    "required": "Login va parolni kiriting",
+    "invalidLogin": "Login yoki parol noto‘g‘ri",
+    "blocked": "Urinishlar juda ko‘p. 10 daqiqa kuting",
+    "nameLength": "Ism 2 dan 80 gacha belgi",
+    "positionLength": "Lavozim 2 dan 80 gacha belgi",
+    "loginFormat": "Login: 3–32 belgi, lotin harflari, raqamlar, . _ -",
+    "loginTaken": "Bunday login mavjud",
+    "passwordShort": "Parol kamida 8 ta belgi bo‘lsin",
+    "passwordLong": "Parol juda uzun",
+    "seatTaken": "Bu joy band",
+    "lastAdmin": "Oxirgi adminning rolini olib bo‘lmaydi",
+    "alreadyArrived": "Kelganingiz allaqachon belgilangan",
+    "dayClosed": "Ish kuni yakunlangan",
+    "notInOffice": "Siz hozir ofisda emassiz",
+    "notOut": "Siz chiqmagansiz",
+    "notAtWork": "Avval kelganingizni belgilang",
+    "requestRequired": "Arizani tanlang",
+    "badRequest": "Amal bajarilmadi. Sahifani yangilang"
+  },
+  "me": {
+    "title": "Mening kunim",
+    "arrive": "Keldim",
+    "leave": "Chiqdim",
+    "return": "Qaytdim",
+    "finish": "Kunni yakunlash",
+    "chooseReason": "Nima sababdan chiqyapsiz?",
+    "dayClosed": "Ish kuni yakunlandi. Uni faqat rahbar qaytara oladi.",
+    "noRequests": "Sizga biriktirilgan ochiq arizalar yo‘q.",
+    "rule": "Ish kuni 09:00 da boshlanadi. 09:05 gacha kelgan o‘z vaqtida hisoblanadi. Shanba va yakshanba kunlari kechikish hisoblanmaydi.",
+    "history": "Mening qaydlarim",
+    "noHistory": "Hozircha qaydlar yo‘q",
+    "came": "Keldi",
+    "left": "Ketdi",
+    "late": "{minutes} daqiqa kechikdi",
+    "onTime": "O‘z vaqtida",
+    "notMarked": "belgilanmagan",
+    "minutes": "{minutes} daqiqa",
+    "weekend": "Dam olish kuni"
+  },
+  "reasons": {
+    "lunch": "Tushlik",
+    "request": "Ariza bo‘yicha chiqish",
+    "personal": "Shaxsiy",
+    "end_of_day": "Kun tugadi"
+  }
+}
