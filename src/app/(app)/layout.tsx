@@ -18,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <nav className="flex gap-1 text-sm font-medium">
           <Link href="/me" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('me')}</Link>
           <Link href="/dashboard" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('dashboard')}</Link>
+          <Link href="/office" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('office')}</Link>
           <Link href="/employees" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('employees')}</Link>
         </nav>
         <div className="ml-auto flex items-center gap-2">

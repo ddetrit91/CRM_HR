@@ -18,7 +18,8 @@
     "logout": "Chiqish",
     "theme": "Mavzu",
     "language": "Til",
-    "me": "Mening kunim"
+    "me": "Mening kunim",
+    "office": "Ofis rejasi"
   },
   "dashboard": {
     "title": "Kim qayerda",
@@ -102,5 +103,13 @@
     "request": "Ariza bo‘yicha chiqish",
     "personal": "Shaxsiy",
     "end_of_day": "Kun tugadi"
+  },
+  "office": {
+    "title": "Ofis rejasi",
+    "summary": "Ofisda {inOffice} / {total}. Bo‘sh joylar: {free}",
+    "legend": "Belgilar",
+    "free": "Bo‘sh",
+    "mine": "Mening joyim",
+    "door": "Kirish"
   }
 }

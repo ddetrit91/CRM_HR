@@ -108,3 +108,33 @@ export async function countAdmins(): Promise<number> {
   const res = await (await db()).execute("SELECT COUNT(*) AS c FROM employees WHERE role = 'admin'");
   return Number((res.rows[0] as unknown as Row).c);
 }
+
+export type PlanSeat = {
+  id: number;
+  label: string;
+  x: number;
+  y: number;
+  occupant: { id: number; fullName: string; position: string; status: Status } | null;
+};
+
+// Seats with their owner's current status only (no history), safe to show to everyone.
+export async function listOfficePlan(): Promise<PlanSeat[]> {
+  await closeForgottenDays();
+  const res = await (await db()).execute(
+    `SELECT s.id, s.label, s.x, s.y, e.id AS emp_id, e.full_name, e.position, e.status
+     FROM seats s LEFT JOIN employees e ON e.seat_id = s.id ORDER BY s.label`,
+  );
+  return res.rows.map((r) => {
+    const x = r as unknown as Row;
+    return {
+      id: Number(x.id),
+      label: String(x.label),
+      x: Number(x.x),
+      y: Number(x.y),
+      occupant:
+        x.emp_id == null
+          ? null
+          : { id: Number(x.emp_id), fullName: String(x.full_name), position: String(x.position), status: x.status as Status },
+    };
+  });
+}

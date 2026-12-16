@@ -6,6 +6,7 @@
 | `/` | src/app/page.tsx | Public | Login (login + password), RU/UZ, theme toggle |
 | `/me` | src/app/(app)/me/page.tsx | Auth | Arrive / leave with reason / return, own history (7 days) |
 | `/dashboard` | src/app/(app)/dashboard/page.tsx | Auth | Who is where: cards with status and seat; admin also sees arrival, lateness, reason, reopen-day button |
+| `/office` | src/app/(app)/office/page.tsx | Auth | Office plan: seats with owner and current status, free seats, own seat highlighted |
 | `/employees` | src/app/(app)/employees/page.tsx | Auth | Employee list. Admin also sees logins and edit buttons |
 | `/employees/new` | src/app/(app)/employees/new/page.tsx | Admin | Add employee |
 | `/employees/[id]` | src/app/(app)/employees/[id]/page.tsx | Admin | Edit employee (name, position, login, seat, role, language, new password) |

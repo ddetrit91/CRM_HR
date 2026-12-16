@@ -9,7 +9,7 @@
 
 ## Next
 - [x] Attendance: arrive / leave with reason / return, lateness (09:00 + 5 min), admin reopen, demo requests
-- [ ] Office plan page with seats
+- [x] Office plan page with seats (view only; moving seats is not built)
 - [ ] Clients and requests
 - [ ] City map (Leaflet + OSM) and GPS points only while day is open
 - [ ] Excel report (Свод + По дням)
