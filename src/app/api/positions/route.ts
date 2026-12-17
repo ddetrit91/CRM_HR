@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
-import { parseBatch } from '@/lib/position-rules';
+import { maySee, parseBatch } from '@/lib/position-rules';
 import { livePositions, recordPositions } from '@/lib/positions';
 
 export const dynamic = 'force-dynamic';
@@ -18,8 +18,10 @@ function hasDeviceKey(request: Request): boolean {
 
 // Who is where right now. Only people with an open day and a fresh report.
 export async function GET() {
-  if (!(await getCurrentUser())) return new NextResponse(null, { status: 401 });
-  return NextResponse.json({ positions: await livePositions() }, { headers: { 'Cache-Control': 'no-store' } });
+  const user = await getCurrentUser();
+  if (!user) return new NextResponse(null, { status: 401 });
+  const positions = (await livePositions()).filter((p) => maySee(user, p));
+  return NextResponse.json({ positions }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 // One report or { points: [...] }. A device key may report for anyone; a logged-in person only for themselves (phone GPS).

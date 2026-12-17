@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { mayRecord, parseBatch, parsePosition } from '@/lib/position-rules';
+import { mayRecord, maySee, parseBatch, parsePosition } from '@/lib/position-rules';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'office-crm-pos-'));
 process.env.DATABASE_URL = `file:${path.join(dir, 'test.db').replaceAll('\\', '/')}`;
@@ -33,6 +33,16 @@ describe('position reports', () => {
     expect(mayRecord('in', 'plan')).toBe(true);
     expect(mayRecord('out', 'geo')).toBe(true);
     expect(mayRecord('out', 'plan')).toBe(false);
+  });
+});
+
+describe('who may see a position', () => {
+  it('an employee sees colleagues in the office, but outside only themselves; the manager sees everybody', () => {
+    const employee = { id: 2, role: 'employee' as const };
+    expect(maySee(employee, { employeeId: 3, kind: 'plan' })).toBe(true);
+    expect(maySee(employee, { employeeId: 3, kind: 'geo' })).toBe(false);
+    expect(maySee(employee, { employeeId: 2, kind: 'geo' })).toBe(true);
+    expect(maySee({ id: 1, role: 'admin' }, { employeeId: 3, kind: 'geo' })).toBe(true);
   });
 });
 

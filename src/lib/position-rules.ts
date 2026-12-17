@@ -41,3 +41,9 @@ export function mayRecord(status: 'off' | 'out' | 'in', kind: 'plan' | 'geo'): b
   if (status === 'off') return false;
   return kind === 'geo' || status === 'in';
 }
+
+// Privacy (PRD): the manager sees everybody; an employee sees colleagues on the office plan,
+// but outside the office only their own point.
+export function maySee(viewer: { id: number; role: 'admin' | 'employee' }, p: { employeeId: number; kind: 'plan' | 'geo' }): boolean {
+  return viewer.role === 'admin' || p.kind === 'plan' || p.employeeId === viewer.id;
+}
