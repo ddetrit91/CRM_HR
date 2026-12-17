@@ -33,7 +33,7 @@ describe('attendance flow', async () => {
       );
     me = await add('me');
     other = await add('other');
-    await c.execute("INSERT INTO clients (name, contact, phone, address) VALUES ('c', 'c', '0', 'a')");
+    await c.execute("INSERT INTO clients (name, phone, address) VALUES ('c', '0', 'a')");
     requestId = Number(
       (await c.execute({ sql: "INSERT INTO requests (client_id, executor_id, title, address) VALUES (1, ?, 'visit', 'a')", args: [me] }))
         .lastInsertRowid,

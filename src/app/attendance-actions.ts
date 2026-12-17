@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { requireAdmin, requireUser } from '@/lib/auth';
 import { performAction, reopenDay } from '@/lib/attendance';
 import { REASONS, type Action, type Reason } from '@/lib/attendance-rules';
@@ -39,4 +40,12 @@ export async function reopenDayAction(formData: FormData) {
   const id = Number(formData.get('employeeId'));
   if (Number.isInteger(id)) await reopenDay(id);
   refresh();
+}
+
+// "Я пришёл" on the arrival screen: the time of the press is stored by performAction.
+export async function arriveAction() {
+  const user = await requireUser();
+  await performAction(user.id, { type: 'arrive' });
+  refresh();
+  redirect('/me');
 }

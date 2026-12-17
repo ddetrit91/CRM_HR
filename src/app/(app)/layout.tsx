@@ -13,12 +13,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-16">
-      <header className="sticky top-0 z-10 -mx-4 mb-8 flex flex-wrap items-center gap-3 border-b border-border bg-bg/80 px-4 py-3 backdrop-blur">
+      <header className="z-10 sm:sticky sm:top-0 -mx-4 mb-8 flex flex-wrap items-center gap-3 border-b border-border bg-bg/80 px-4 py-3 backdrop-blur">
         <Link href="/dashboard" className="mr-2 text-lg font-extrabold tracking-tight">{app('name')}</Link>
-        <nav className="flex gap-1 text-sm font-medium">
+        <nav className="flex flex-wrap gap-1 text-sm font-medium">
           <Link href="/me" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('me')}</Link>
           <Link href="/dashboard" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('dashboard')}</Link>
           <Link href="/office" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('office')}</Link>
+          <Link href="/map" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('map')}</Link>
+          <Link href="/requests" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('requests')}</Link>
+          {user.role === 'admin' && <Link href="/clients" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('clients')}</Link>}
+          {user.role === 'admin' && <Link href="/reports" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('reports')}</Link>}
           <Link href="/employees" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('employees')}</Link>
         </nav>
         <div className="ml-auto flex items-center gap-2">

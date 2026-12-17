@@ -147,6 +147,14 @@ export async function getWorkdays(employeeId: number, limit = 7): Promise<Workda
   );
 }
 
+export async function hasWorkdayToday(employeeId: number, now = new Date()): Promise<boolean> {
+  const res = await (await db()).execute({
+    sql: 'SELECT 1 FROM workdays WHERE employee_id = ? AND date = ?',
+    args: [employeeId, localDate(now)],
+  });
+  return res.rows.length > 0;
+}
+
 export type TodayInfo = { cameAt: string; lateMinutes: number; closed: boolean; outReason: Reason | null };
 
 // Today's facts for everyone, for the manager's view only.

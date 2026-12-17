@@ -2,69 +2,63 @@
 
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import type { PlanSeat, Status } from '@/lib/employees';
+import type { Plan } from '@/lib/office-plan';
+import DeskTile from './DeskTile';
+import PlanCanvas, { ZoneBox } from './PlanCanvas';
+import PersonFigure from './PersonFigure';
+import { useLivePositions } from './useLivePositions';
+import { SEAT_W } from '@/lib/plan-layout';
 
-const RING: Record<Status, string> = {
-  in: 'border-ok bg-ok/10',
-  out: 'border-warn bg-warn/10',
-  off: 'border-off bg-off/10',
-};
-
-function initials(name: string) {
-  return name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+// Someone sitting at their own desk is drawn by the desk itself, not as a walking figure.
+const SEATED_NEAR = SEAT_W / 2;
+function isSeated(p: { employeeId: number; x: number | null; y: number | null }, plan: Plan) {
+  const seat = plan.seats.find((s) => s.occupant?.id === p.employeeId);
+  return !!seat && Math.abs(seat.x - p.x!) < SEATED_NEAR && Math.abs(seat.y - p.y!) < 2;
 }
 
-export default function OfficePlan({ seats, meId }: { seats: PlanSeat[]; meId: number }) {
+export default function OfficePlan({ plan, meId }: { plan: Plan; meId: number }) {
   const t = useTranslations('office');
   const ts = useTranslations('status');
+  const walkers = useLivePositions().filter((p) => p.kind === 'plan' && p.x !== null && p.y !== null);
 
   return (
-    <div className="card relative h-[26rem] overflow-hidden sm:aspect-[16/9] sm:h-auto" role="group" aria-label={t('title')}>
-      {/* floor grid and a door, purely decorative */}
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-60"
-        style={{
-          backgroundImage:
-            'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
-          backgroundSize: '2.5rem 2.5rem',
-        }}
-      />
-      <div aria-hidden className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-t-xl border border-b-0 border-border bg-surface-2 px-4 py-1 text-xs font-medium text-muted">
-        ⇧ {t('door')}
-      </div>
-
-      {/* inner area keeps edge seats fully inside the frame on narrow screens */}
-      <div className="absolute inset-x-3 inset-y-3">
-      {seats.map((s, i) => {
+    <PlanCanvas imageUrl={plan.imageUrl} label={t('title')}>
+      {plan.zones.map((z) => (
+        <ZoneBox key={z.id} zone={z} />
+      ))}
+      {plan.seats.map((s, i) => {
         const o = s.occupant;
-        const mine = o?.id === meId;
         return (
           <motion.div
             key={s.id}
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: i * 0.05, type: 'spring', stiffness: 200, damping: 18 }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.04, type: 'spring', stiffness: 200, damping: 18 }}
             style={{ left: `${s.x}%`, top: `${s.y}%` }}
-            className={`absolute w-[22%] min-w-[4.6rem] max-w-[9rem] -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 p-2 text-center text-xs shadow-sm ${
-              o ? RING[o.status] : 'border-dashed border-border bg-surface/70'
-            } ${mine ? 'ring-2 ring-accent ring-offset-2 ring-offset-bg' : ''}`}
-            title={o ? `${o.fullName} · ${o.position} · ${ts(o.status)}` : `${s.label} · ${t('free')}`}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            title={o ? `${o.fullName} · ${o.position} · ${ts(o.status)}` : `${s.label}${s.pc ? ` · ${s.pc}` : ''} · ${t('free')}`}
           >
-            <div className="font-mono text-[0.65rem] text-muted">{s.label}</div>
-            {o ? (
-              <>
-                <div className="mx-auto my-1 grid size-8 place-items-center rounded-full bg-surface font-bold">{initials(o.fullName)}</div>
-                <div className="truncate font-semibold">{o.fullName.split(' ')[0]}</div>
-                <div className="truncate text-[0.65rem] text-muted">{ts(o.status)}</div>
-              </>
-            ) : (
-              <div className="py-3 text-muted">{t('free')}</div>
-            )}
+            <DeskTile label={s.label} pc={s.pc} person={o} freeText={t('free')} mine={o?.id === meId} away={!!o && walkers.some((w) => w.employeeId === o.id && !isSeated(w, plan))} />
           </motion.div>
         );
       })}
-      </div>
-    </div>
+      {walkers.filter((p) => !isSeated(p, plan)).map((p) => (
+        <span
+          key={p.employeeId}
+          title={`${p.name} · ${ts(p.status)}`}
+          style={{ left: `${p.x}%`, top: `${p.y}%` }}
+          className="absolute z-20 h-[3.1rem] w-[1.8rem] -translate-x-1/2 -translate-y-[85%] transition-[left,top] duration-[3000ms] ease-linear motion-reduce:transition-none"
+        >
+          <PersonFigure id={p.employeeId} walking={p.moving} faceLeft={p.faceLeft} className="fig-body size-full" />
+          <span className={`fig-tag ${p.employeeId === meId ? 'ring-1 ring-ok' : ''}`}>{p.name.split(' ')[0]}</span>
+        </span>
+      ))}
+      {walkers.length > 0 && (
+        <span className="absolute right-2 top-2 z-20 flex items-center gap-1.5 rounded-full bg-surface/90 px-2.5 py-1 text-[0.7rem] font-semibold shadow">
+          <span aria-hidden className="size-2 animate-pulse rounded-full bg-ok" />
+          {t('live', { count: walkers.length })}
+        </span>
+      )}
+    </PlanCanvas>
   );
 }

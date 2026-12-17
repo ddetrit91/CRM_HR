@@ -17,9 +17,11 @@ export default function AttendanceControls({ status, dayClosed, requests }: Prop
   const tr = useTranslations('reasons');
   const te = useTranslations('errors');
   const [choosing, setChoosing] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
   const [state, action, pending] = useActionState<AttendanceState, FormData>(async (prev, fd) => {
     const result = await attendanceAction(prev, fd);
     setChoosing(false);
+    setConfirmEnd(false);
     return result;
   }, {});
 
@@ -40,19 +42,22 @@ export default function AttendanceControls({ status, dayClosed, requests }: Prop
           </button>
         )}
 
-        {status !== 'off' && (
+        {status === 'in' && (
           <button
             type="button"
-            onClick={() => setChoosing((v) => !v)}
+            onClick={() => {
+              setChoosing((v) => !v);
+              setConfirmEnd(false);
+            }}
             aria-expanded={choosing}
-            className={`btn w-full !py-4 text-lg ${status === 'in' ? 'btn-primary' : 'btn-ghost'}`}
+            className="btn btn-primary w-full !py-4 text-lg"
           >
-            {status === 'in' ? t('leave') : t('finish')}
+            {t('leave')}
           </button>
         )}
 
         <AnimatePresence initial={false}>
-          {choosing && status !== 'off' && (
+          {choosing && status === 'in' && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -63,28 +68,40 @@ export default function AttendanceControls({ status, dayClosed, requests }: Prop
               <input type="hidden" name="type" value="leave" />
               <p className="mb-2 text-sm font-medium text-muted">{t('chooseReason')}</p>
               <div className="grid gap-2 sm:grid-cols-2">
-                {status === 'in' && (
-                  <>
-                    <button name="reason" value="lunch" disabled={pending} className="btn btn-ghost !py-3">{tr('lunch')}</button>
-                    <button name="reason" value="personal" disabled={pending} className="btn btn-ghost !py-3">{tr('personal')}</button>
-                    {requests.map((r) => (
-                      <button key={r.id} name="reason" value={`request:${r.id}`} disabled={pending} className="btn btn-ghost !justify-start !py-3 text-left">
-                        <span>
-                          <span className="block">{tr('request')}: {r.title}</span>
-                          <span className="block text-xs font-normal text-muted">{r.client}</span>
-                        </span>
-                      </button>
-                    ))}
-                  </>
-                )}
-                <button name="reason" value="end_of_day" disabled={pending} className="btn btn-ghost !py-3 text-danger sm:col-span-2">
-                  {tr('end_of_day')}
-                </button>
+                <button name="reason" value="lunch" disabled={pending} className="btn btn-ghost !py-3">{tr('lunch')}</button>
+                <button name="reason" value="personal" disabled={pending} className="btn btn-ghost !py-3">{tr('personal')}</button>
+                {requests.map((r) => (
+                  <button key={r.id} name="reason" value={`request:${r.id}`} disabled={pending} className="btn btn-ghost !justify-start !py-3 text-left">
+                    <span>
+                      <span className="block">{tr('request')}: {r.title}</span>
+                      <span className="block text-xs font-normal text-muted">{r.client}</span>
+                    </span>
+                  </button>
+                ))}
               </div>
-              {status === 'in' && requests.length === 0 && <p className="mt-2 text-sm text-muted">{t('noRequests')}</p>}
+              {requests.length === 0 && <p className="mt-2 text-sm text-muted">{t('noRequests')}</p>}
             </motion.div>
           )}
         </AnimatePresence>
+
+        {status !== 'off' && (
+          <div className="border-t border-border pt-4">
+            {!confirmEnd ? (
+              <button type="button" onClick={() => { setConfirmEnd(true); setChoosing(false); }} className="btn btn-ghost w-full !py-4 text-lg text-danger">
+                {t('finishWork')}
+              </button>
+            ) : (
+              <div className="space-y-2" role="group" aria-label={t('finishWork')}>
+                <p className="text-sm text-muted">{t('finishConfirm')}</p>
+                <input type="hidden" name="type" value="leave" />
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button name="reason" value="end_of_day" disabled={pending} className="btn btn-primary !py-3">{t('finishYes')}</button>
+                  <button type="button" onClick={() => setConfirmEnd(false)} className="btn btn-ghost !py-3">{t('cancel')}</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </form>
 
       {state.error && (

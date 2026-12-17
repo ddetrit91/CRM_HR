@@ -3,6 +3,28 @@ import fs from 'node:fs';
 
 const g = globalThis as unknown as { __officeDb?: Client; __officeDbReady?: Promise<void> };
 
+const CLIENTS_TABLE = (name: string) => `CREATE TABLE ${name} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    address TEXT NOT NULL,
+    lat REAL,
+    lon REAL
+  )`;
+
+const REQUESTS_TABLE = (name: string) => `CREATE TABLE ${name} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+    executor_id INTEGER REFERENCES employees(id) ON DELETE SET NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','assigned','in_progress','done')),
+    address TEXT NOT NULL,
+    lat REAL,
+    lon REAL,
+    due_date TEXT
+  )`;
+
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS seats (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,24 +44,37 @@ const SCHEMA = [
     status TEXT NOT NULL DEFAULT 'off' CHECK (status IN ('off','out','in')),
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
-  `CREATE TABLE IF NOT EXISTS clients (
+  `CREATE TABLE IF NOT EXISTS zones (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    contact TEXT NOT NULL,
-    phone TEXT NOT NULL,
-    address TEXT NOT NULL
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    x REAL NOT NULL,
+    y REAL NOT NULL,
+    w REAL NOT NULL,
+    h REAL NOT NULL
   )`,
-  `CREATE TABLE IF NOT EXISTS requests (
+  // One row: exists once the plan was set up. generation changes when the plan is regenerated.
+  `CREATE TABLE IF NOT EXISTS office_plan (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    image_file TEXT,
+    image_ver INTEGER NOT NULL DEFAULT 0,
+    generation INTEGER NOT NULL DEFAULT 1
+  )`,
+  // The one common place for positions: the simulator, real sensors and phones all write here (through /api/positions).
+  `CREATE TABLE IF NOT EXISTS positions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
-    executor_id INTEGER REFERENCES employees(id) ON DELETE SET NULL,
-    title TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','in_progress','done')),
-    address TEXT NOT NULL,
+    employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('plan','geo')),
+    x REAL,
+    y REAL,
     lat REAL,
     lon REAL,
-    due_date TEXT
+    source TEXT NOT NULL CHECK (source IN ('sim','sensor','phone')),
+    at TEXT NOT NULL
   )`,
+  'CREATE INDEX IF NOT EXISTS positions_employee_idx ON positions (employee_id, id)',
+  CLIENTS_TABLE('IF NOT EXISTS clients'),
+  REQUESTS_TABLE('IF NOT EXISTS requests'),
   `CREATE TABLE IF NOT EXISTS workdays (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
@@ -60,6 +95,50 @@ const SCHEMA = [
   )`,
 ];
 
+async function tableSql(client: Client, name: string): Promise<string> {
+  const res = await client.execute({ sql: "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", args: [name] });
+  return String(res.rows[0]?.sql ?? '');
+}
+
+// Older databases (demo data only) get the new clients / requests layout.
+// Foreign keys are off while the tables are swapped so related rows keep their ids.
+async function addSeatPcColumn(client: Client) {
+  const cols = await client.execute('PRAGMA table_info(seats)');
+  if (!cols.rows.some((r) => r.name === 'pc')) await client.execute('ALTER TABLE seats ADD COLUMN pc TEXT');
+}
+
+async function upgradeOldTables(client: Client) {
+  const clientsOld = (await tableSql(client, 'clients')).includes('contact');
+  const requestsOld = !(await tableSql(client, 'requests')).includes("'assigned'");
+  if (!clientsOld && !requestsOld) return;
+  await client.execute('PRAGMA foreign_keys = OFF');
+  try {
+    const steps: string[] = [];
+    if (clientsOld) {
+      steps.push(
+        CLIENTS_TABLE('clients_new'),
+        'INSERT INTO clients_new (id, name, phone, address) SELECT id, name, phone, address FROM clients',
+        'DROP TABLE clients',
+        'ALTER TABLE clients_new RENAME TO clients',
+      );
+    }
+    if (requestsOld) {
+      steps.push(
+        REQUESTS_TABLE('requests_new'),
+        `INSERT INTO requests_new (id, client_id, executor_id, title, status, address, lat, lon, due_date)
+         SELECT id, client_id, executor_id, title,
+                CASE WHEN status = 'new' AND executor_id IS NOT NULL THEN 'assigned' ELSE status END,
+                address, lat, lon, due_date FROM requests`,
+        'DROP TABLE requests',
+        'ALTER TABLE requests_new RENAME TO requests',
+      );
+    }
+    await client.batch(steps, 'write');
+  } finally {
+    await client.execute('PRAGMA foreign_keys = ON');
+  }
+}
+
 export async function db(): Promise<Client> {
   if (!g.__officeDb) {
     const url = process.env.DATABASE_URL || 'file:data/office.db';
@@ -70,6 +149,8 @@ export async function db(): Promise<Client> {
   g.__officeDbReady ??= (async () => {
     await client.execute('PRAGMA foreign_keys = ON');
     await client.batch(SCHEMA, 'write');
+    await addSeatPcColumn(client);
+    await upgradeOldTables(client);
   })();
   await g.__officeDbReady;
   return client;

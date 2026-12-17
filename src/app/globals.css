@@ -93,3 +93,29 @@ body {
 .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
 .btn-ghost:hover { background: var(--surface-2); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* map: dark theme inverts the light OpenStreetMap tiles */
+.map-box { z-index: 0; position: relative; background: var(--surface-2); }
+.dark .map-box .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
+.map-pin { display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.leaflet-container { font-family: var(--font-sans); }
+
+/* live people on the city map: markers glide between reports */
+.live-marker { transition: transform 3s linear; }
+.leaflet-zoom-anim .live-marker { transition: transform .25s cubic-bezier(0, 0, .25, 1); }
+.map-person-old { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font: 700 11px var(--font-sans); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.map-office { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 16px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.map-request { display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--warn); border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45); }
+@media (prefers-reduced-motion: reduce) { .live-marker { transition: none; } }
+
+/* little people: legs and arms swing while walking */
+.fig-leg, .fig-arm { transform-box: fill-box; transform-origin: 50% 8%; }
+.is-walking .fig-leg-a, .is-walking .fig-arm-b { animation: fig-swing-a .5s ease-in-out infinite; }
+.is-walking .fig-leg-b, .is-walking .fig-arm-a { animation: fig-swing-b .5s ease-in-out infinite; }
+.is-walking > svg { animation: fig-bob .25s ease-in-out infinite; }
+@keyframes fig-swing-a { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(26deg); } }
+@keyframes fig-swing-b { 0%, 100% { transform: rotate(26deg); } 50% { transform: rotate(-26deg); } }
+@keyframes fig-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
+.fig-flip { transform: scaleX(-1); }
+.fig-tag { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -2px; white-space: nowrap; padding: 0 .35rem; border-radius: 999px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); font: 600 10px/1.5 var(--font-sans); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+@media (prefers-reduced-motion: reduce) { .is-walking .fig-leg, .is-walking .fig-arm, .is-walking > svg { animation: none; } }

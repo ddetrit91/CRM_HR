@@ -83,7 +83,7 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
             const taken = s.takenBy !== null && s.takenBy !== id;
             return (
               <option key={s.id} value={s.id} disabled={taken}>
-                {s.label}{taken ? ` (${t('seatTakenSuffix')})` : ''}
+                {s.label}{s.pc ? ` · ${s.pc}` : ''}{taken ? ` (${t('seatTakenSuffix')})` : ''}
               </option>
             );
           })}

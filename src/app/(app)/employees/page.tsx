@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { requireUser } from '@/lib/auth';
+import { requireWorking } from '@/lib/auth';
 import { listEmployees } from '@/lib/employees';
 import StatusBadge from '@/components/StatusBadge';
 
 export default async function EmployeesPage() {
-  const user = await requireUser();
+  const user = await requireWorking();
   const isAdmin = user.role === 'admin';
   const t = await getTranslations('employees');
   const roles = await getTranslations('roles');

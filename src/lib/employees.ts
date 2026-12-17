@@ -1,5 +1,6 @@
 import { db } from './db';
 import { closeForgottenDays } from './forgotten-days';
+import { ensurePlan } from './office-plan';
 
 export type Role = 'admin' | 'employee';
 export type Status = 'off' | 'out' | 'in';
@@ -17,7 +18,7 @@ export type Employee = {
   status: Status;
 };
 
-const SELECT = `SELECT e.id, e.full_name, e.position, e.login, e.role, e.language, e.seat_id, e.status, s.label AS seat_label
+const SELECT = `SELECT e.id, e.full_name, e.position, e.login, e.role, e.language, e.seat_id, e.status, s.label || COALESCE(' · ' || s.pc, '') AS seat_label
   FROM employees e LEFT JOIN seats s ON s.id = e.seat_id`;
 
 type Row = Record<string, unknown>;
@@ -62,15 +63,17 @@ export async function getPasswordHash(id: number): Promise<string | null> {
   return res.rows[0] ? String((res.rows[0] as unknown as Row).password_hash) : null;
 }
 
-export type Seat = { id: number; label: string; takenBy: number | null };
+export type Seat = { id: number; label: string; pc: string; takenBy: number | null };
 
 export async function listSeats(): Promise<Seat[]> {
+  await ensurePlan();
   const res = await (await db()).execute(
-    `SELECT s.id, s.label, e.id AS taken_by FROM seats s LEFT JOIN employees e ON e.seat_id = s.id ORDER BY s.label`,
+    `SELECT s.id, s.label, s.pc, e.id AS taken_by FROM seats s LEFT JOIN employees e ON e.seat_id = s.id
+     ORDER BY CAST(s.label AS INTEGER), s.label`,
   );
   return res.rows.map((r) => {
     const x = r as unknown as Row;
-    return { id: Number(x.id), label: String(x.label), takenBy: x.taken_by == null ? null : Number(x.taken_by) };
+    return { id: Number(x.id), label: String(x.label), pc: x.pc == null ? '' : String(x.pc), takenBy: x.taken_by == null ? null : Number(x.taken_by) };
   });
 }
 
@@ -107,34 +110,4 @@ export async function updateEmployee(id: number, input: EmployeeInput, passwordH
 export async function countAdmins(): Promise<number> {
   const res = await (await db()).execute("SELECT COUNT(*) AS c FROM employees WHERE role = 'admin'");
   return Number((res.rows[0] as unknown as Row).c);
-}
-
-export type PlanSeat = {
-  id: number;
-  label: string;
-  x: number;
-  y: number;
-  occupant: { id: number; fullName: string; position: string; status: Status } | null;
-};
-
-// Seats with their owner's current status only (no history), safe to show to everyone.
-export async function listOfficePlan(): Promise<PlanSeat[]> {
-  await closeForgottenDays();
-  const res = await (await db()).execute(
-    `SELECT s.id, s.label, s.x, s.y, e.id AS emp_id, e.full_name, e.position, e.status
-     FROM seats s LEFT JOIN employees e ON e.seat_id = s.id ORDER BY s.label`,
-  );
-  return res.rows.map((r) => {
-    const x = r as unknown as Row;
-    return {
-      id: Number(x.id),
-      label: String(x.label),
-      x: Number(x.x),
-      y: Number(x.y),
-      occupant:
-        x.emp_id == null
-          ? null
-          : { id: Number(x.emp_id), fullName: String(x.full_name), position: String(x.position), status: x.status as Status },
-    };
-  });
 }

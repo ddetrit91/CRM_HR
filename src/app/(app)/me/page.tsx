@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { requireUser } from '@/lib/auth';
+import { requireWorking } from '@/lib/auth';
 import { getWorkdays, listOpenRequests } from '@/lib/attendance';
 import { localDate } from '@/lib/time';
 import AttendanceControls from '@/components/AttendanceControls';
@@ -7,7 +7,7 @@ import DayCard from '@/components/DayCard';
 import StatusBadge from '@/components/StatusBadge';
 
 export default async function MyDayPage() {
-  const user = await requireUser();
+  const user = await requireWorking();
   const t = await getTranslations('me');
   const days = await getWorkdays(user.id);
   const today = days.find((d) => d.date === localDate(new Date()));
