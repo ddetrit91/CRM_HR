@@ -21,7 +21,7 @@ export default function RequestForm({ request, clients, employees, presetClientI
   const ts = useTranslations('reqStatus');
   const te = useTranslations('errors');
   const id = request?.id ?? null;
-  const [state, action] = useActionState<RequestFormState, FormData>(saveRequestAction.bind(null, id), {});
+  const [state, action] = useActionState<RequestFormState, FormData>(saveRequestAction, {});
   const v = state.values;
   const form = useErrorFocus(state);
   const err = state.errors ?? {};
@@ -29,6 +29,7 @@ export default function RequestForm({ request, clients, employees, presetClientI
 
   return (
     <form ref={form} action={action} className="card max-w-2xl space-y-5 p-6">
+      {id !== null && <input type="hidden" name="id" value={id} />}
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('client')}</span>
         <select name="clientId" defaultValue={v?.clientId ?? request?.clientId ?? presetClientId ?? ''} required className="input">

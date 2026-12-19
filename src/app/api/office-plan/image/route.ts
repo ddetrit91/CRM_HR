@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { contentType, deleteImage, detectImage, MAX_IMAGE_BYTES, readImage, saveImage } from '@/lib/plan-image';
 import { getPlanImageFile, setPlanImage } from '@/lib/office-plan';
+import { fromAnotherSite, readLimited } from '@/lib/request-guard';
 
 export const dynamic = 'force-dynamic';
+const FORM_EXTRA = 10_000; // the form around the picture
 
 export async function GET() {
   if (!(await getCurrentUser())) return new NextResponse(null, { status: 401 });
@@ -23,16 +25,16 @@ export async function GET() {
 async function adminOnly(request: Request) {
   const user = await getCurrentUser();
   if (!user || user.role !== 'admin') return new NextResponse(null, { status: 403 });
-  // the session cookie is SameSite=Lax; this also refuses cross-site posts
-  const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== request.headers.get('host')) return new NextResponse(null, { status: 403 });
+  if (fromAnotherSite(request.headers)) return new NextResponse(null, { status: 403 });
   return null;
 }
 
 export async function POST(request: Request) {
   const denied = await adminOnly(request);
   if (denied) return denied;
-  const form = await request.formData().catch(() => null);
+  const body = await readLimited(request, MAX_IMAGE_BYTES + FORM_EXTRA);
+  if (!body) return NextResponse.json({ error: 'imageTooBig' }, { status: 413 });
+  const form = await new Response(body, { headers: { 'content-type': request.headers.get('content-type') ?? '' } }).formData().catch(() => null);
   const file = form?.get('image');
   if (!(file instanceof File)) return NextResponse.json({ error: 'imageMissing' }, { status: 400 });
   if (file.size > MAX_IMAGE_BYTES) return NextResponse.json({ error: 'imageTooBig' }, { status: 413 });

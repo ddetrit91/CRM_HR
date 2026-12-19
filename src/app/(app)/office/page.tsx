@@ -19,7 +19,7 @@ export default async function OfficePage() {
   return (
     <PickProvider>
     <section className="space-y-8">
-      <AutoRefresh />
+      <AutoRefresh seconds={5} />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="title">{t('title')}</h1>

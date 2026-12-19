@@ -18,9 +18,13 @@ service-account*.json
 .credentials.local.txt
 .claude/settings.local.json
 
+# downloaded programs (cloudflared)
+tools/
+
 # local data and logs
 data/
 *.db
 *.sqlite
 logs/
 *.log
+.neon

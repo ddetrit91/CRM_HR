@@ -1,5 +1,6 @@
-import type { Transaction } from '@libsql/client';
 import { db, serialized } from './db';
+import type { Tx } from './db-types';
+import { byLabel } from './seat-order';
 import { generateRandomPlan, type Layout, type ZoneKind } from './plan-layout';
 import type { Status } from './employees';
 
@@ -17,17 +18,17 @@ export type Plan = { imageUrl: string | null; generation: number; seats: PlanSea
 type Row = Record<string, unknown>;
 
 // Replaces all seats and zones. Employees are re-attached from the layout; ids are not kept.
-async function writeLayout(tx: Transaction, layout: Layout, newGeneration: boolean) {
+async function writeLayout(tx: Tx, layout: Layout, newGeneration: boolean) {
   await tx.execute('UPDATE employees SET seat_id = NULL');
   await tx.execute('DELETE FROM seats');
   await tx.execute('DELETE FROM zones');
   for (const s of layout.seats) {
     const res = await tx.execute({
-      sql: 'INSERT INTO seats (label, pc, x, y) VALUES (?, ?, ?, ?)',
+      sql: 'INSERT INTO seats (label, pc, x, y) VALUES (?, ?, ?, ?) RETURNING id',
       args: [s.label, s.pc || null, s.x, s.y],
     });
     if (s.employeeId !== null) {
-      await tx.execute({ sql: 'UPDATE employees SET seat_id = ? WHERE id = ?', args: [Number(res.lastInsertRowid), s.employeeId] });
+      await tx.execute({ sql: 'UPDATE employees SET seat_id = ? WHERE id = ?', args: [Number(res.rows[0].id), s.employeeId] });
     }
   }
   for (const z of layout.zones) {
@@ -38,12 +39,12 @@ async function writeLayout(tx: Transaction, layout: Layout, newGeneration: boole
   }
   await tx.execute({
     sql: `INSERT INTO office_plan (id, generation) VALUES (1, 1)
-          ON CONFLICT(id) DO UPDATE SET generation = generation + ?`,
+          ON CONFLICT(id) DO UPDATE SET generation = office_plan.generation + ?`,
     args: [newGeneration ? 1 : 0],
   });
 }
 
-async function inTransaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+async function inTransaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
   const tx = await (await db()).transaction('write');
   try {
     const result = await work(tx);
@@ -54,7 +55,7 @@ async function inTransaction<T>(work: (tx: Transaction) => Promise<T>): Promise<
   }
 }
 
-async function randomLayoutForEmployees(tx: Transaction): Promise<Layout> {
+async function randomLayoutForEmployees(tx: Tx): Promise<Layout> {
   const layout = generateRandomPlan();
   const people = await tx.execute({ sql: 'SELECT id FROM employees ORDER BY id LIMIT ?', args: [layout.seats.length] });
   people.rows.forEach((p, i) => (layout.seats[i].employeeId = Number(p.id)));
@@ -104,7 +105,7 @@ export function saveLayout(layout: Layout): Promise<'employeeMissing' | null> {
 export function setPlanImage(file: string | null): Promise<string | null> {
   return serialized(() =>
     inTransaction(async (tx) => {
-      await tx.execute('INSERT OR IGNORE INTO office_plan (id) VALUES (1)');
+      await tx.execute('INSERT INTO office_plan (id) VALUES (1) ON CONFLICT DO NOTHING');
       const old = (await tx.execute('SELECT image_file FROM office_plan WHERE id = 1')).rows[0];
       await tx.execute({ sql: 'UPDATE office_plan SET image_file = ?, image_ver = ? WHERE id = 1', args: [file, Date.now()] });
       return old?.image_file == null ? null : String(old.image_file);
@@ -122,7 +123,7 @@ export async function getPlan(): Promise<Plan> {
   const client = await db();
   const [seats, zones, meta] = await Promise.all([
     client.execute(`SELECT s.id, s.label, s.pc, s.x, s.y, e.id AS emp_id, e.full_name, e.position, e.status, e.gender
-      FROM seats s LEFT JOIN employees e ON e.seat_id = s.id ORDER BY CAST(s.label AS INTEGER), s.label`),
+      FROM seats s LEFT JOIN employees e ON e.seat_id = s.id`),
     client.execute('SELECT id, kind, name, x, y, w, h FROM zones ORDER BY id'),
     client.execute('SELECT image_file, image_ver, generation FROM office_plan WHERE id = 1'),
   ]);
@@ -130,7 +131,7 @@ export async function getPlan(): Promise<Plan> {
   return {
     imageUrl: m.image_file == null ? null : `/api/office-plan/image?v=${Number(m.image_ver)}`,
     generation: Number(m.generation),
-    seats: seats.rows.map((r) => {
+    seats: seats.rows.sort(byLabel).map((r) => {
       const x = r as unknown as Row;
       return {
         id: Number(x.id),

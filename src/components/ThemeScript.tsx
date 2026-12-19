@@ -7,7 +7,7 @@ const SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matc
 
 // The script works in server HTML. When the browser itself builds the page (a "not found" answer),
 // scripts do not run, so the same choice is applied once more from the effect.
-export default function ThemeScript() {
+export default function ThemeScript({ nonce }: { nonce?: string }) {
   useLayoutEffect(() => {
     try {
       const saved = localStorage.getItem('theme');
@@ -16,5 +16,5 @@ export default function ThemeScript() {
     } catch {} // storage is blocked: stay with the light theme
   }, []);
   const type = typeof window === 'undefined' ? 'text/javascript' : 'text/plain';
-  return <script type={type} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SCRIPT }} />;
+  return <script nonce={nonce} type={type} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SCRIPT }} />;
 }

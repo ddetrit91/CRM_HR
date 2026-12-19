@@ -1,4 +1,5 @@
 import { db } from './db';
+import { byLabel } from './seat-order';
 import { closeForgottenDays } from './forgotten-days';
 import { ensurePlan } from './office-plan';
 
@@ -18,9 +19,10 @@ export type Employee = {
   seatId: number | null;
   seatLabel: string | null;
   status: Status;
+  phoneTracking: boolean; // the manager follows this person by the phone's GPS
 };
 
-const SELECT = `SELECT e.id, e.full_name, e.position, e.login, e.role, e.language, e.gender, e.seat_id, e.status, s.label || COALESCE(', ' || s.pc, '') AS seat_label
+const SELECT = `SELECT e.id, e.full_name, e.position, e.login, e.role, e.language, e.gender, e.seat_id, e.status, e.phone_tracking, s.label || COALESCE(', ' || s.pc, '') AS seat_label
   FROM employees e LEFT JOIN seats s ON s.id = e.seat_id`;
 
 type Row = Record<string, unknown>;
@@ -37,6 +39,7 @@ function toEmployee(r: Row): Employee {
     seatId: r.seat_id == null ? null : Number(r.seat_id),
     seatLabel: r.seat_label == null ? null : String(r.seat_label),
     status: r.status as Status,
+    phoneTracking: Number(r.phone_tracking) === 1,
   };
 }
 
@@ -72,9 +75,9 @@ export async function listSeats(): Promise<Seat[]> {
   await ensurePlan();
   const res = await (await db()).execute(
     `SELECT s.id, s.label, s.pc, e.id AS taken_by FROM seats s LEFT JOIN employees e ON e.seat_id = s.id
-     ORDER BY CAST(s.label AS INTEGER), s.label`,
+`,
   );
-  return res.rows.map((r) => {
+  return res.rows.sort(byLabel).map((r) => {
     const x = r as unknown as Row;
     return { id: Number(x.id), label: String(x.label), pc: x.pc == null ? '' : String(x.pc), takenBy: x.taken_by == null ? null : Number(x.taken_by) };
   });
@@ -93,10 +96,10 @@ export type EmployeeInput = {
 export async function createEmployee(input: EmployeeInput, passwordHash: string): Promise<number> {
   const res = await (await db()).execute({
     sql: `INSERT INTO employees (full_name, position, login, password_hash, role, language, gender, seat_id)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
     args: [input.fullName, input.position, input.login, passwordHash, input.role, input.language, input.gender, input.seatId],
   });
-  return Number(res.lastInsertRowid);
+  return Number(res.rows[0].id);
 }
 
 export async function updateEmployee(id: number, input: EmployeeInput, passwordHash: string | null) {

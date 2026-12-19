@@ -6,7 +6,7 @@ import type { Plan } from '@/lib/office-plan';
 import FlatPlan from './FlatPlan';
 import OfficeScene from './OfficeScene';
 import { usePick } from './Pick';
-import { isSeated } from './seated';
+import { isSeated } from '@/lib/seated';
 import { useLivePositions } from './useLivePositions';
 
 // The live office: a lit model, or the uploaded picture with desks on it when the manager has set one.

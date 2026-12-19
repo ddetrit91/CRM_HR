@@ -24,7 +24,8 @@
     "office": "Ofis rejasi",
     "requests": "Arizalar",
     "clients": "Mijozlar",
-    "map": "Shahar xaritasi",
+    "map": "Shahar xaritasida",
+    "track": "Kuzatuv",
     "reports": "Hisobotlar",
     "menu": "Bo‘limlar",
     "skip": "Asosiy qismga o‘tish",
@@ -57,8 +58,10 @@
     "position": "Lavozim",
     "login": "Login",
     "password": "Parol",
-    "passwordHintNew": "Kamida 8 ta belgi",
+    "passwordHintNew": "Kamida 10 ta belgi",
     "passwordHintEdit": "O‘zgartirmaslik uchun bo‘sh qoldiring",
+    "currentPassword": "Joriy parol",
+    "currentPasswordHint": "Faqat parolni o‘zgartirsangiz kerak",
     "role": "Rol",
     "language": "Interfeys tili",
     "gender": "Jins",
@@ -89,7 +92,10 @@
     "positionLength": "Lavozim 2 dan 80 gacha belgi",
     "loginFormat": "Login: 3–32 belgi, lotin harflari, raqamlar, . _ -",
     "loginTaken": "Bunday login mavjud",
-    "passwordShort": "Parol kamida 8 ta belgi bo‘lsin",
+    "passwordShort": "Parol kamida 10 ta belgi bo‘lsin",
+    "passwordWeak": "Parol juda oddiy: harf va raqam qo‘shing, loginni ishlatmang",
+    "currentPasswordWrong": "Joriy parol noto‘g‘ri kiritildi",
+    "tooManyAttempts": "Urinishlar juda ko‘p. 10 daqiqa kuting",
     "passwordLong": "Parol juda uzun",
     "seatTaken": "Bu joy band",
     "lastAdmin": "Oxirgi adminning rolini olib bo‘lmaydi",
@@ -289,25 +295,87 @@
     "noSeat": "Joy tayinlanmagan",
     "lateWarning": "Hozir 09:05 dan keyin: kelish {span} kechikish bilan yoziladi.",
     "button": "Men keldim",
+    "phoneTracking": "Belgilaganingizdan keyin telefon joylashuvga ruxsat so‘raydi. Rahbar joylashuvingizni kelgandan ish kuni oxirigacha ko‘radi.",
     "seatLine": "Sizning joyingiz: {seat}"
   },
   "cityMap": {
-    "title": "Shahar xaritasi",
-    "subtitle": "Ofisdan tashqaridagi xodimlar hozir qayerda. Nuqtalar real vaqtda harakatlanadi.",
+    "title": "Shahar xaritasida",
+    "subtitle": "Ofis, ochiq arizalar va hozir ofisdan tashqaridagi xodimlar. Har 3 soniyada yangilanadi.",
     "office": "Ofis",
-    "request": "Ariza: {title}",
-    "people": "Hozir xaritada",
-    "nobody": "Hozircha hech kim joylashuvni yubormayapti.",
-    "hintAdmin": "Odam kelganini belgilab, joylashuvni yuborishni yoqqan holda ofisdan chiqqanda shu yerda ko‘rinadi.",
+    "people": "Ofisdan tashqarida",
+    "nobody": "Hozir ofisdan tashqarida hech kim yo‘q.",
     "source": {
       "sim": "taqlid",
       "sensor": "datchik",
       "phone": "telefon"
     },
     "label": "Xodimlar ko‘rsatilgan shahar xaritasi",
-    "inOffice": "ofisda (“Ofis rejasi”ga qarang)",
     "legend": "Joylashuv faqat kelgandan ketgunga qadar ko‘rsatiladi.",
-    "find": "Xaritada ko‘rish uchun ismni bosing."
+    "find": "Xaritada yoki ro‘yxatda odam yoki arizani bosing.",
+    "since": "Chiqqan vaqti: {time}",
+    "reasonUnknown": "Sabab ko‘rsatilmagan",
+    "noPosition": "joylashuvi noma’lum: signal yo‘q",
+    "stale": "Aloqa yo‘q, ma’lumot eskirgan",
+    "requests": "Xaritadagi arizalar: {count}",
+    "noRequests": "Xaritada manzili bor ochiq arizalar yo‘q.",
+    "unassigned": "mas’ul tayinlanmagan"
+  },
+  "track": {
+    "title": "Kuzatuv",
+    "subtitle": "Xodimning telefoni bo‘yicha joylashuvi: «Keldim» belgisidan ish kuni oxirigacha. Har 3 soniyada yangilanadi.",
+    "nobody": "Kuzatilayotgan xodim yo‘q.",
+    "office": "Ofis",
+    "label": "Xodimning joylashuvi va bugungi yo‘li ko‘rsatilgan xarita",
+    "notYet": "Bugun hali kelganini belgilamagan",
+    "dayOver": "Ish kuni tugagan, joylashuv ko‘rsatilmaydi",
+    "waiting": "Telefondan signal kutilmoqda",
+    "live": "Telefon aloqada",
+    "lost": "{time} dan beri signal yo‘q. Xaritada oxirgi ma’lum joy",
+    "cameAt": "Kelgan vaqti",
+    "outside": "Ofisdan tashqarida",
+    "since": "{time} dan",
+    "lastSignal": "Oxirgi signal",
+    "ago": "{time}, {age} oldin",
+    "seconds": "{count} soniya",
+    "minutes": "{count} daqiqa",
+    "accuracy": "Aniqlik",
+    "metres": "taxminan {count} m",
+    "follow": "Xarita markazida ushlash",
+    "following": "Xarita xodim ortidan yuradi",
+    "stale": "Sayt bilan aloqa yo‘q, ma’lumot eskirgan",
+    "legend": "Chiziq bugungi yo‘lni, doira GPS xatosi chegarasini ko‘rsatadi. Signal 2 daqiqadan uzoq bo‘lmasa, chiziq uziladi."
+  },
+  "phoneTracker": {
+    "starting": {
+      "title": "Joylashuv aniqlanmoqda…",
+      "hint": "Telefon so‘rasa, joylashuvga ruxsat bering."
+    },
+    "sending": {
+      "title": "Joylashuv ish kuni oxirigacha yuboriladi",
+      "hint": "Saytni yopmang va ekranni qulflamang, aks holda yuborish to‘xtaydi."
+    },
+    "denied": {
+      "title": "Joylashuvga ruxsat yo‘q",
+      "hint": "Brauzer sozlamalarida bu sayt uchun joylashuvga ruxsat bering va «Qayta tekshirish»ni bosing."
+    },
+    "noSignal": {
+      "title": "GPS signali yo‘q",
+      "hint": "Telefonda joylashuvni yoqing. Bino ichida derazaga yaqinroq turing."
+    },
+    "offline": {
+      "title": "Sayt bilan aloqa yo‘q",
+      "hint": "Internetni tekshiring. Yuborish o‘zi davom etadi."
+    },
+    "insecure": {
+      "title": "Bu manzil joylashuv uchun mos emas",
+      "hint": "Saytni https bilan boshlanadigan havola orqali oching."
+    },
+    "signedOut": {
+      "title": "Siz tizimdan chiqdingiz",
+      "hint": "Yuborish davom etishi uchun qayta kiring."
+    },
+    "retry": "Qayta tekshirish",
+    "signIn": "Kirish"
   },
   "reports": {
     "title": "Hisobotlar",
@@ -385,5 +453,15 @@
     "errorTitle": "Sahifa ochilmadi",
     "errorText": "Yuklashda xatolik yuz berdi. Qaydlar va yozuvlar joyida.",
     "retry": "Qayta urinish"
+  },
+  "miniMap": {
+    "title": "Ofis mini-xaritasi",
+    "count": "Ofisda: {count}",
+    "stale": "Aloqa yo‘q, ma’lumot eskirgan",
+    "seat": "{seat}-joy",
+    "openArea": "Umumiy zona",
+    "marked": "Oxirgi belgi: {time}",
+    "noSignal": "Yangi signal yo‘q, ish joyi ko‘rsatilgan",
+    "unplaced": "Xaritada yo‘q (joyi va signali yo‘q): {names}"
   }
 }

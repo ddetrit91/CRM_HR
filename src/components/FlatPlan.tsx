@@ -7,7 +7,7 @@ import DeskTile from './DeskTile';
 import PlanCanvas, { ZoneBox } from './PlanCanvas';
 import PersonFigure from './PersonFigure';
 import type { LiveMove } from './useLivePositions';
-import { isSeated } from './seated';
+import { isSeated } from '@/lib/seated';
 
 // The plan on an uploaded picture: flat, because the picture can have any shape.
 export default function FlatPlan({ plan, meId, people }: { plan: Plan; meId: number; people: LiveMove[] }) {

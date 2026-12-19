@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 export const UPLOAD_DIR = path.join('data', 'uploads');
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -30,23 +31,40 @@ export function contentType(file: string): string | null {
   return m ? TYPES[m[1] as ImageExt] : null;
 }
 
+// The private bucket declared in neon.ts. Without S3 settings (tests, a purely local run) files stay on disk.
+const BUCKET = 'uploads';
+let s3: S3Client | undefined;
+// Neon needs path-style addresses; endpoint, region and keys come from the AWS_* variables.
+const storage = () => (process.env.AWS_ENDPOINT_URL_S3 ? (s3 ??= new S3Client({ forcePathStyle: true })) : null);
+
 export async function saveImage(bytes: Uint8Array, ext: ImageExt): Promise<string> {
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const name = `plan-${randomBytes(16).toString('hex')}.${ext}`;
-  await fs.writeFile(path.join(UPLOAD_DIR, name), bytes);
+  const remote = storage();
+  if (remote) {
+    await remote.send(new PutObjectCommand({ Bucket: BUCKET, Key: name, Body: bytes, ContentType: TYPES[ext] }));
+  } else {
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    await fs.writeFile(path.join(UPLOAD_DIR, name), bytes);
+  }
   return name;
 }
 
 export async function readImage(file: string): Promise<Buffer | null> {
   if (!NAME_RE.test(file)) return null;
+  const remote = storage();
   try {
-    return await fs.readFile(path.join(UPLOAD_DIR, file));
-  } catch {
+    if (!remote) return await fs.readFile(path.join(UPLOAD_DIR, file));
+    const object = await remote.send(new GetObjectCommand({ Bucket: BUCKET, Key: file }));
+    return object.Body ? Buffer.from(await object.Body.transformToByteArray()) : null;
+  } catch (e) {
+    console.error('plan picture is not readable:', (e as Error).name);
     return null;
   }
 }
 
 export async function deleteImage(file: string | null) {
   if (!file || !NAME_RE.test(file)) return;
-  await fs.rm(path.join(UPLOAD_DIR, file), { force: true });
+  const remote = storage();
+  if (remote) await remote.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: file }));
+  else await fs.rm(path.join(UPLOAD_DIR, file), { force: true });
 }

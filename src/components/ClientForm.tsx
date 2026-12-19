@@ -13,7 +13,7 @@ export default function ClientForm({ client }: { client: CrmClient | null }) {
   const t = useTranslations('clients');
   const te = useTranslations('errors');
   const id = client?.id ?? null;
-  const [state, action] = useActionState<ClientFormState, FormData>(saveClientAction.bind(null, id), {});
+  const [state, action] = useActionState<ClientFormState, FormData>(saveClientAction, {});
   const v = state.values;
   const form = useErrorFocus(state);
   const err = state.errors ?? {};
@@ -24,6 +24,7 @@ export default function ClientForm({ client }: { client: CrmClient | null }) {
 
   return (
     <form ref={form} action={action} className="card max-w-2xl space-y-5 p-6">
+      {id !== null && <input type="hidden" name="id" value={id} />}
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('name')}</span>
         <input name="name" defaultValue={v?.name ?? client?.name} required className="input" />

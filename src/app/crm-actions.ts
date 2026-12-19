@@ -1,5 +1,6 @@
 'use server';
 
+import { formId } from '@/lib/form-id';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, requireUser } from '@/lib/auth';
@@ -21,8 +22,9 @@ function refresh() {
   revalidatePath('/me');
 }
 
-export async function saveClientAction(id: number | null, _prev: ClientFormState, fd: FormData): Promise<ClientFormState> {
+export async function saveClientAction(_prev: ClientFormState, fd: FormData): Promise<ClientFormState> {
   await requireAdmin();
+  const id = formId(fd);
   const values = keep(fd, ['name', 'phone', 'address', 'lat', 'lon']);
   const parsed = parseClientForm(fd);
   if (!parsed.ok) return { errors: parsed.errors, values };
@@ -36,8 +38,9 @@ export async function saveClientAction(id: number | null, _prev: ClientFormState
   redirect('/clients');
 }
 
-export async function saveRequestAction(id: number | null, _prev: RequestFormState, fd: FormData): Promise<RequestFormState> {
+export async function saveRequestAction(_prev: RequestFormState, fd: FormData): Promise<RequestFormState> {
   await requireAdmin();
+  const id = formId(fd);
   const values = keep(fd, ['clientId', 'title', 'description', 'executorId', 'status', 'dueDate']);
   const parsed = parseRequestForm(fd);
   if (!parsed.ok) return { errors: parsed.errors, values };

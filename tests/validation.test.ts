@@ -26,6 +26,12 @@ describe('employee form validation', () => {
       expect(r.errors.login).toBe('loginFormat');
     }
   });
+  it('rejects passwords that are guessed first', () => {
+    for (const password of ['1234567890', 'aaaaaaaaaa1', 'Qwerty12345', 'my-tester-77']) {
+      const r = parseEmployeeForm(form({ ...base, password }), { passwordRequired: true });
+      expect(r.ok ? '' : r.errors.password, password).toBe('passwordWeak');
+    }
+  });
   it('accepts only m or f for gender', () => {
     expect(parseEmployeeForm(form({ ...base, gender: 'f' }), { passwordRequired: true }).ok).toBe(true);
     expect(parseEmployeeForm(form({ ...base, gender: 'x' }), { passwordRequired: true }).ok).toBe(false);

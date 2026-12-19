@@ -8,6 +8,9 @@ import { localDate } from '../src/lib/time';
 import { ensurePlan } from '../src/lib/office-plan';
 
 
+// The same database as the site: DATABASE_URL from .env.local.
+if (fs.existsSync('.env.local')) process.loadEnvFile('.env.local');
+
 const PEOPLE = [
   { fullName: 'Рустам Каримов', position: 'Руководитель студии', login: 'admin', role: 'admin', language: 'ru', gender: 'm' },
   { fullName: 'Алишер Юсупов', position: 'Frontend-разработчик', login: 'alisher', role: 'employee', language: 'uz', gender: 'm' },
@@ -46,10 +49,10 @@ async function seedRequests() {
   const clientIds: number[] = [];
   for (const c of CLIENTS) {
     const res = await client.execute({
-      sql: 'INSERT INTO clients (name, phone, address, lat, lon) VALUES (?, ?, ?, ?, ?)',
+      sql: 'INSERT INTO clients (name, phone, address, lat, lon) VALUES (?, ?, ?, ?, ?) RETURNING id',
       args: [c.name, c.phone, c.address, c.lat, c.lon],
     });
-    clientIds.push(Number(res.lastInsertRowid));
+    clientIds.push(Number(res.rows[0].id));
   }
   for (const r of REQUESTS) {
     const c = CLIENTS[r.client];

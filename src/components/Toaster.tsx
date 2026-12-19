@@ -42,7 +42,7 @@ export default function Toaster() {
   }, [path, show, t]);
 
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-24 z-[60] flex flex-col items-center gap-2 lg:bottom-8">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-24 z-[60] flex flex-col items-center gap-2 xl:bottom-8">
       {items.map((i) => (
         <div key={i.id} className={`toast ${BAD.includes(i.key) ? 'toast-bad' : ''}`}>
           <svg viewBox="0 0 20 20" aria-hidden className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

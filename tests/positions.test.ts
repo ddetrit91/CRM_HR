@@ -81,6 +81,6 @@ describe('the shared positions table', async () => {
   it('a plan point for someone who is out is dropped, a GPS point is kept', async () => {
     await setStatus('out');
     const now = new Date();
-    expect(await recordPositions([plan, { employeeId: id, kind: 'geo', lat: 41.3, lon: 69.2, source: 'phone' }], now)).toEqual({ saved: 1, skipped: 1 });
+    expect(await recordPositions([plan, { employeeId: id, kind: 'geo', lat: 41.3, lon: 69.2, source: 'sensor' }], now)).toEqual({ saved: 1, skipped: 1 });
   });
 });

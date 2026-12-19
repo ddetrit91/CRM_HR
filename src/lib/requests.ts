@@ -104,10 +104,10 @@ export function insertRequest(input: RequestInput): Promise<number> {
   return serialized(async () => {
     const res = await (await db()).execute({
       sql: `INSERT INTO requests (client_id, executor_id, title, description, status, address, lat, lon, due_date)
-            SELECT id, ?, ?, ?, ?, address, lat, lon, ? FROM clients WHERE id = ?`,
+            SELECT id, ?, ?, ?, ?, address, lat, lon, ? FROM clients WHERE id = ? RETURNING id`,
       args: [input.executorId, input.title, input.description, input.status, input.dueDate, input.clientId],
     });
-    return Number(res.lastInsertRowid);
+    return Number(res.rows[0]?.id);
   });
 }
 

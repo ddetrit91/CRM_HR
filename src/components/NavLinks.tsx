@@ -13,7 +13,7 @@ function Label({ text }: { text: string }) {
 export default function NavLinks({ links, label }: { links: { href: string; text: string }[]; label: string }) {
   const path = usePathname();
   return (
-    <nav aria-label={label} className="nav hidden lg:flex">
+    <nav aria-label={label} className="nav hidden xl:flex">
       {links.map((l) => {
         const on = path === l.href || path.startsWith(`${l.href}/`);
         return (

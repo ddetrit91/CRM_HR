@@ -32,6 +32,7 @@ export default async function ArrivePage() {
           {seat ? `${t('seatLine', { seat: seat.label })}${seat.pc ? `, ${seat.pc}` : ''}` : t('noSeat')}
         </p>
         {late > 0 && <p role="status" className="note note-warn text-warn">{t('lateWarning', { span: spanText(me, late) })}</p>}
+        {user.phoneTracking && <p className="note text-sm text-muted">{t('phoneTracking')}</p>}
         <form action={arriveAction}>
           <SubmitButton className="btn btn-primary w-full !py-5 text-xl">{t('button')}</SubmitButton>
         </form>

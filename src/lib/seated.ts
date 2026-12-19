@@ -1,4 +1,4 @@
-import { SEAT_W } from '@/lib/plan-layout';
+import { SEAT_W } from './plan-layout';
 
 type Seated = { x: number; y: number; occupant: { id: number } | null };
 

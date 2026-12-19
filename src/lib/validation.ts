@@ -1,4 +1,4 @@
-export type FieldErrors = Partial<Record<'fullName' | 'position' | 'login' | 'password' | 'role' | 'language' | 'gender' | 'seat', string>>;
+export type FieldErrors = Partial<Record<'fullName' | 'position' | 'login' | 'password' | 'currentPassword' | 'role' | 'language' | 'gender' | 'seat', string>>;
 
 export type ParsedEmployee = {
   fullName: string;
@@ -13,8 +13,15 @@ export type ParsedEmployee = {
 
 const LOGIN_RE = /^[a-z0-9._-]{3,32}$/i;
 
-export const PASSWORD_MIN = 8;
+export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 128;
+
+// Passwords that are guessed first: only digits, a few repeated characters, keyboard rows and common words, the login itself.
+const COMMON = /^(password|passw0rd|parol|qwerty|qwertz|asdfgh|zxcvbn|1q2w3e|admin|welcome|letmein|iloveyou|пароль|йцукен)/i;
+export function isWeakPassword(password: string, login: string): boolean {
+  if (/^\d+$/.test(password) || new Set(password.toLowerCase()).size < 5 || COMMON.test(password)) return true;
+  return login.length >= 3 && password.toLowerCase().includes(login.toLowerCase());
+}
 
 // Error values are message keys (errors.<key>), translated in the UI.
 export function parseEmployeeForm(fd: FormData, { passwordRequired }: { passwordRequired: boolean }) {
@@ -40,6 +47,7 @@ export function parseEmployeeForm(fd: FormData, { passwordRequired }: { password
   if (password || passwordRequired) {
     if (password.length < PASSWORD_MIN) errors.password = 'passwordShort';
     else if (password.length > PASSWORD_MAX) errors.password = 'passwordLong';
+    else if (isWeakPassword(password, login)) errors.password = 'passwordWeak';
   }
 
   let seatId: number | null = null;

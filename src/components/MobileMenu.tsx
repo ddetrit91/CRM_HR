@@ -23,7 +23,7 @@ export default function MobileMenu({ main, rest, label, more, close, children }:
   useEffect(() => sheet.current?.close(), [path]);
   return (
     <>
-      <nav aria-label={label} className="tabbar lg:hidden">
+      <nav aria-label={label} className="tabbar xl:hidden">
         {main.map((l) => <Link key={l.href} href={l.href} aria-current={on(l.href) ? 'page' : undefined}><Icon d={ICONS[l.href]} />{l.text}</Link>)}
         <button type="button" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog" data-active={rest.some((l) => on(l.href)) || undefined}>
           <Icon d="M5 12h.01M12 12h.01M19 12h.01" />{more}

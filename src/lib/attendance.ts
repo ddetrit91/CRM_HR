@@ -92,9 +92,9 @@ async function applyReopen(employeeId: number, now: Date): Promise<boolean> {
     if (!day) return false;
     await tx.execute({
       sql: "UPDATE absences SET to_at = ? WHERE workday_id = ? AND reason = 'end_of_day' AND to_at IS NULL",
-      args: [now.toISOString(), day.id],
+      args: [now.toISOString(), Number(day.id)],
     });
-    await tx.execute({ sql: 'UPDATE workdays SET left_at = NULL, closed = NULL WHERE id = ?', args: [day.id] });
+    await tx.execute({ sql: 'UPDATE workdays SET left_at = NULL, closed = NULL WHERE id = ?', args: [Number(day.id)] });
     await tx.execute({ sql: "UPDATE employees SET status = 'in' WHERE id = ?", args: [employeeId] });
     await tx.commit();
     return true;
@@ -155,14 +155,15 @@ export async function hasWorkdayToday(employeeId: number, now = new Date()): Pro
   return res.rows.length > 0;
 }
 
-export type TodayInfo = { cameAt: string; lateMinutes: number; closed: boolean; outReason: Reason | null; outSince: string | null };
+export type TodayInfo = { cameAt: string; lateMinutes: number; closed: boolean; outReason: Reason | null; outSince: string | null; returnedAt: string | null };
 
 // Today's facts for everyone, for the manager's view only.
 export async function getTodayByEmployee(now = new Date()): Promise<Map<number, TodayInfo>> {
   const res = await (await db()).execute({
     sql: `SELECT w.employee_id, w.came_at, w.late_minutes, w.closed,
             (SELECT reason FROM absences a WHERE a.workday_id = w.id AND a.to_at IS NULL ORDER BY a.id DESC LIMIT 1) AS out_reason,
-            (SELECT from_at FROM absences a WHERE a.workday_id = w.id AND a.to_at IS NULL ORDER BY a.id DESC LIMIT 1) AS out_since
+            (SELECT from_at FROM absences a WHERE a.workday_id = w.id AND a.to_at IS NULL ORDER BY a.id DESC LIMIT 1) AS out_since,
+            (SELECT MAX(to_at) FROM absences a WHERE a.workday_id = w.id) AS returned_at
           FROM workdays w WHERE w.date = ?`,
     args: [localDate(now)],
   });
@@ -175,6 +176,7 @@ export async function getTodayByEmployee(now = new Date()): Promise<Map<number, 
         closed: r.closed != null,
         outReason: str(r.out_reason) as Reason | null,
         outSince: str(r.out_since),
+        returnedAt: str(r.returned_at),
       },
     ]),
   );
@@ -183,7 +185,7 @@ export async function getTodayByEmployee(now = new Date()): Promise<Map<number, 
 export async function listOpenRequests(employeeId: number): Promise<{ id: number; title: string; client: string }[]> {
   const res = await (await db()).execute({
     sql: `SELECT r.id, r.title, c.name FROM requests r JOIN clients c ON c.id = r.client_id
-          WHERE r.executor_id = ? AND r.status <> 'done' ORDER BY r.due_date, r.id`,
+          WHERE r.executor_id = ? AND r.status <> 'done' ORDER BY r.due_date IS NOT NULL, r.due_date, r.id`,
     args: [employeeId],
   });
   return res.rows.map((r) => ({ id: Number(r.id), title: String(r.title), client: String(r.name) }));

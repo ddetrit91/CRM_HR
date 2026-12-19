@@ -4,7 +4,7 @@ export type Source = (typeof SOURCES)[number];
 
 export type PositionInput =
   | { employeeId: number | null; kind: 'plan'; x: number; y: number; source: Source }
-  | { employeeId: number | null; kind: 'geo'; lat: number; lon: number; source: Source };
+  | { employeeId: number | null; kind: 'geo'; lat: number; lon: number; accuracy?: number | null; source: Source };
 
 export const MAX_BATCH = 100;
 export const LIVE_SECONDS = 30; // a position older than this is not shown any more
@@ -23,7 +23,7 @@ export function parsePosition(raw: unknown): PositionInput | null {
   }
   if (o.kind === 'geo') {
     const lat = num(o.lat, -90, 90), lon = num(o.lon, -180, 180);
-    return lat === null || lon === null ? null : { employeeId, kind: 'geo', lat, lon, source };
+    return lat === null || lon === null ? null : { employeeId, kind: 'geo', lat, lon, accuracy: num(o.accuracy, 0, 1_000_000), source };
   }
   return null;
 }
@@ -42,8 +42,17 @@ export function mayRecord(status: 'off' | 'out' | 'in', kind: 'plan' | 'geo'): b
   return kind === 'geo' || status === 'in';
 }
 
+// A person followed by phone is shown only where the phone really is: made-up (simulator) points are refused.
+// Nobody else's phone is listened to.
+export function mayReport(phoneTracking: boolean, source: Source): boolean {
+  return phoneTracking === (source === 'phone');
+}
+
 // Privacy (PRD): the manager sees everybody; an employee sees colleagues on the office plan,
 // but outside the office only their own point.
 export function maySee(viewer: { id: number; role: 'admin' | 'employee' }, p: { employeeId: number; kind: 'plan' | 'geo' }): boolean {
   return viewer.role === 'admin' || p.kind === 'plan' || p.employeeId === viewer.id;
 }
+
+// Positions older than this are removed.
+export const KEEP_DAYS = 7;

@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "office-crm", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "-p", "3100"], "port": 3100 },
+    { "name": "office-crm-live", "runtimeExecutable": "npm", "runtimeArgs": ["run", "start", "--", "-p", "3100"], "port": 3100 },
     { "name": "design", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "3300", "--bind", "127.0.0.1", "--directory", "design/variants"], "port": 3300 }
   ]
 }

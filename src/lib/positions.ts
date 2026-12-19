@@ -1,5 +1,5 @@
 import { db, serialized } from './db';
-import { LIVE_SECONDS, mayRecord, type PositionInput, type Source } from './position-rules';
+import { KEEP_DAYS, LIVE_SECONDS, mayRecord, mayReport, type PositionInput, type Source } from './position-rules';
 import type { Status } from './employees';
 
 type Row = Record<string, unknown>;
@@ -20,7 +20,6 @@ export type LivePosition = {
   ageSec: number;
 };
 
-const KEEP_DAYS = 7;
 let lastPrune = 0;
 
 // Saves reports. A report for someone whose day is not open (before arrival, after end of day) is dropped.
@@ -29,20 +28,25 @@ export async function recordPositions(points: PositionInput[], now = new Date())
   const client = await db();
   let saved = 0;
   await serialized(async () => {
-    const statuses = new Map<number, Status>();
-    for (const p of points) {
-      if (p.employeeId === null || statuses.has(p.employeeId)) continue;
-      const row = (await client.execute({ sql: 'SELECT status FROM employees WHERE id = ?', args: [p.employeeId] })).rows[0];
-      if (row) statuses.set(p.employeeId, row.status as Status);
+    const senders = new Map<number, { status: Status; phoneTracking: boolean }>();
+    const ids = [...new Set(points.flatMap((p) => (p.employeeId === null ? [] : [p.employeeId])))];
+    if (ids.length) {
+      const res = await client.execute({ sql: `SELECT id, status, phone_tracking FROM employees WHERE id IN (${ids.map(() => '?').join(',')})`, args: ids });
+      for (const row of res.rows) senders.set(Number(row.id), { status: row.status as Status, phoneTracking: Number(row.phone_tracking) === 1 });
     }
-    const stmts = points
-      .filter((p) => p.employeeId !== null && mayRecord(statuses.get(p.employeeId) ?? 'off', p.kind))
-      .map((p) => ({
-        sql: 'INSERT INTO positions (employee_id, kind, x, y, lat, lon, source, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        args: [p.employeeId, p.kind, p.kind === 'plan' ? p.x : null, p.kind === 'plan' ? p.y : null, p.kind === 'geo' ? p.lat : null, p.kind === 'geo' ? p.lon : null, p.source, now.toISOString()],
-      }));
-    if (stmts.length) await client.batch(stmts, 'write');
-    saved = stmts.length;
+    const rows = points
+      .filter((p) => {
+        const who = p.employeeId === null ? undefined : senders.get(p.employeeId);
+        return !!who && mayRecord(who.status, p.kind) && mayReport(who.phoneTracking, p.source);
+      })
+      .map((p) => [p.employeeId, p.kind, p.kind === 'plan' ? p.x : null, p.kind === 'plan' ? p.y : null, p.kind === 'geo' ? p.lat : null, p.kind === 'geo' ? p.lon : null, p.kind === 'geo' ? (p.accuracy ?? null) : null, p.source, now.toISOString()]);
+    if (rows.length) {
+      await client.execute({
+        sql: `INSERT INTO positions (employee_id, kind, x, y, lat, lon, accuracy, source, at) VALUES ${rows.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ')}`,
+        args: rows.flat(),
+      });
+    }
+    saved = rows.length;
     if (now.getTime() - lastPrune > 3600_000) {
       lastPrune = now.getTime();
       await client.execute({ sql: 'DELETE FROM positions WHERE at < ?', args: [new Date(now.getTime() - KEEP_DAYS * 86400_000).toISOString()] });

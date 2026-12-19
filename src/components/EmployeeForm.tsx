@@ -9,15 +9,12 @@ import { useErrorFocus } from './useErrorFocus';
 import { saveEmployeeAction, type EmployeeFormState } from '@/app/actions';
 import type { Employee, Seat } from '@/lib/employees';
 
-export default function EmployeeForm({ employee, seats }: { employee: Employee | null; seats: Seat[] }) {
+export default function EmployeeForm({ employee, seats, isMe = false }: { employee: Employee | null; seats: Seat[]; isMe?: boolean }) {
   const t = useTranslations('employees');
   const roles = useTranslations('roles');
   const te = useTranslations('errors');
   const id = employee?.id ?? null;
-  const [state, action] = useActionState<EmployeeFormState, FormData>(
-    saveEmployeeAction.bind(null, id),
-    {},
-  );
+  const [state, action] = useActionState<EmployeeFormState, FormData>(saveEmployeeAction, {});
   const err = state.errors ?? {};
   const v = state.values;
   const form = useErrorFocus(state);
@@ -27,6 +24,7 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
 
   return (
     <form ref={form} action={action} className="card max-w-xl space-y-5 p-6">
+      {id !== null && <input type="hidden" name="id" value={id} />}
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('name')}</span>
         <input name="fullName" defaultValue={v?.fullName ?? employee?.fullName} required className="input" />
@@ -60,6 +58,13 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
         />
         {field('password')}
       </label>
+      {isMe && (
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">{t('currentPassword')}</span>
+          <PasswordInput name="currentPassword" autoComplete="current-password" placeholder={t('currentPasswordHint')} />
+          {field('currentPassword')}
+        </label>
+      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium">{t('role')}</span>

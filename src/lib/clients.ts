@@ -42,10 +42,10 @@ export async function getClientById(id: number): Promise<CrmClient | null> {
 export function insertClient(input: ClientInput): Promise<number> {
   return serialized(async () => {
     const res = await (await db()).execute({
-      sql: 'INSERT INTO clients (name, phone, address, lat, lon) VALUES (?, ?, ?, ?, ?)',
+      sql: 'INSERT INTO clients (name, phone, address, lat, lon) VALUES (?, ?, ?, ?, ?) RETURNING id',
       args: [input.name, input.phone, input.address, input.lat, input.lon],
     });
-    return Number(res.lastInsertRowid);
+    return Number(res.rows[0].id);
   });
 }
 

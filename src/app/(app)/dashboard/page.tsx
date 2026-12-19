@@ -5,6 +5,7 @@ import { getTodayByEmployee } from '@/lib/attendance';
 import { lateToday } from '@/lib/attendance-rules';
 import { getPlan } from '@/lib/office-plan';
 import { maySee } from '@/lib/position-rules';
+import { officeDots } from '@/lib/office-dots';
 import { livePositions } from '@/lib/positions';
 import { roomAt } from '@/lib/rooms';
 import { spanText } from '@/lib/span';
@@ -17,6 +18,7 @@ import { PickProvider, PickRow } from '@/components/Pick';
 import SubmitButton from '@/components/SubmitButton';
 import ToastForm from '@/components/ToastForm';
 import Avatar from '@/components/Avatar';
+import MiniMap from '@/components/MiniMap';
 import OfficePlan from '@/components/OfficePlan';
 
 export default async function DashboardPage() {
@@ -62,7 +64,7 @@ export default async function DashboardPage() {
           <h1 className="title relative z-10 max-w-[12em]" data-testid="headline">
             {t('headline', { in: group('in').length, out: group('out').length })}
           </h1>
-          <Layer depth={-24} className="pointer-events-none -mb-[6%] mt-2 flex justify-end lg:-mb-[19%] lg:-mt-14"><OfficeClock initial={localTime(new Date())} /></Layer>
+          <Layer depth={-24} className={`pointer-events-none mt-2 flex justify-end lg:-mt-14 ${plan.imageUrl ? 'mb-3' : '-mb-[6%] lg:-mb-[19%]'}`}><OfficeClock initial={localTime(new Date())} /></Layer>
           <Layer depth={-60} className="relative"><OfficePlan plan={plan} meId={user.id} /></Layer>
           <p className="mt-2 text-sm text-muted">{t('pickHint')}</p>
         </Stage>
@@ -99,6 +101,7 @@ export default async function DashboardPage() {
             </ul>
           </div>
         )}
+        {today && <MiniMap plan={plan} initial={officeDots(people, plan, live, today)} />}
         {people.length === 0 && <p className="text-muted">{t('empty')}</p>}
         {(['in', 'out', 'off'] as const).map((status) => {
           const list = group(status);

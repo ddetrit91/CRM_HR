@@ -1,6 +1,10 @@
 // Undo the demo: everybody "not at work", today's attendance and all recorded positions removed. Run: npm run sim:reset
+import fs from 'node:fs';
 import { db } from '../src/lib/db';
 import { localDate } from '../src/lib/time';
+
+// The same database as the site: DATABASE_URL from .env.local.
+if (fs.existsSync('.env.local')) process.loadEnvFile('.env.local');
 
 (async () => {
   const client = await db();
