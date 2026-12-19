@@ -1,6 +1,7 @@
 // The movement simulator (runs until stopped). Start / stop it with: npm run sim
 // Every 3 seconds: people "in the office" walk between rooms, people "out" drive to their request address or wander the city.
 // Positions are POSTed to /api/positions with the device key, exactly as real sensors will do.
+import { roomWalls } from '../src/lib/rooms';
 import { db } from '../src/lib/db';
 import { performAction, listOpenRequests } from '../src/lib/attendance';
 import { localDate } from '../src/lib/time';
@@ -49,7 +50,7 @@ async function loadRooms() {
   const client = await db();
   const zones = (await client.execute('SELECT x, y, w, h FROM zones')).rows.map((r: Row) => ({ x: Number(r.x), y: Number(r.y), w: Number(r.w), h: Number(r.h) }));
   const seats = (await client.execute('SELECT x, y FROM seats')).rows.map((r: Row) => ({ x: Number(r.x), y: Number(r.y) }));
-  return { zones, seats };
+  return { zones, seats, walls: roomWalls(zones) };
 }
 
 // --demo: make the fictional staff "arrive" so there is someone to move. One of them who has an open request
@@ -104,7 +105,7 @@ async function main() {
     const points: unknown[] = [];
     for (const p of people) {
       if (p.status === 'in') {
-        const world: PlanWorld = { seat: p.seat, zones: rooms.zones, seats: rooms.seats };
+        const world: PlanWorld = { seat: p.seat, zones: rooms.zones, seats: rooms.seats, walls: rooms.walls };
         let state = plans.get(p.id);
         if (!state) state = geos.has(p.id) ? enterOffice(world) : sitDown(world);
         else state = planTick(state, world, Math.random);

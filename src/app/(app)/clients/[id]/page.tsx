@@ -11,8 +11,8 @@ export default async function EditClientPage({ params }: { params: Promise<{ id:
   if (!client) notFound();
   const t = await getTranslations('clients');
   return (
-    <section className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">{t('editTitle')}</h1>
+    <section className="mx-auto max-w-6xl space-y-6">
+      <h1 className="title">{t('editTitle')}</h1>
       <ClientForm client={client} />
     </section>
   );

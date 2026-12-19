@@ -7,8 +7,8 @@ export default async function NewEmployeePage() {
   await requireAdmin();
   const t = await getTranslations('employees');
   return (
-    <section className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">{t('newTitle')}</h1>
+    <section className="mx-auto max-w-6xl space-y-6">
+      <h1 className="title">{t('newTitle')}</h1>
       <EmployeeForm employee={null} seats={await listSeats()} />
     </section>
   );

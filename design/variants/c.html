@@ -1,0 +1,43 @@
+<!doctype html><html lang="ru" data-start="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>В. Майолика</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400..700&family=Onest:wght@400..700&display=swap" rel="stylesheet"><script src="common.js"></script>
+<style>
+:root{--bg:#eaf2f7;--ink:#12245a;--soft:#4d5f8c;--cob:#1b3f9c;--tur:#15908f;--saf:#f2b12d;--pom:#b92446;--raw:#cfdbe6;--glaze:#fff;--plan:#fff;--store:#4d5f8c;--on:#fff}
+.dark{--bg:#0c1a47;--ink:#eef4ff;--soft:#a9b8e0;--cob:#3f6be0;--tur:#23b0aa;--saf:#f7bf4a;--pom:#e8577a;--raw:#1d2f69;--glaze:#14265e;--plan:#13235a;--store:#4a5c94;--on:#fff}
+*{box-sizing:border-box;margin:0}body{font:400 16px/1.45 Onest,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{display:grid;grid-template-columns:218px 1fr;min-height:100vh}aside{background:var(--cob);color:#fff;padding:28px 22px;position:relative;overflow:hidden}aside b{font:600 19px Unbounded;display:block;margin-bottom:34px;position:relative}
+.dark aside{background:#14307f}aside a{display:block;padding:10px 12px;margin:2px -12px;border-radius:6px;position:relative}aside a:first-of-type{background:#fff;color:#12245a;font-weight:600}aside svg{position:absolute;left:0;bottom:0;width:100%;height:46%;opacity:.5}
+main{padding:34px 38px 100px;min-width:0}h1{font:500 clamp(28px,3.2vw,46px)/1.12 Unbounded;letter-spacing:-.03em;max-width:17em}h1+p{color:var(--soft);margin:10px 0 26px;font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.tile{aspect-ratio:.8;position:relative;overflow:hidden;padding:13px;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.tile svg{position:absolute;inset:0;width:100%;height:100%}.tile>div{position:relative;z-index:1}.tile b{font-weight:600;display:block;line-height:1.2}.tile small{font-size:14px}.tile time{font:600 22px Unbounded}.tile i{font-style:normal;font-size:13px;font-weight:600;background:var(--saf);color:#12245a;padding:2px 7px;border-radius:4px;margin-left:6px}
+.off{color:var(--ink)}h2{font:500 24px Unbounded;letter-spacing:-.02em;margin:40px 0 14px}#plan{overflow-x:auto}#plan svg{display:block;width:100%;min-width:800px}text{font-family:Onest,sans-serif}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}aside{padding:14px 16px}aside b{margin:0 0 8px}aside a{display:inline-block;margin:0;padding:6px 10px}aside svg{display:none}main{padding:20px 16px 90px}.tiles{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="wrap"><aside><b>Офис-CRM</b><nav></nav><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#star)"/></svg></aside>
+<main><h1>Трое в офисе, двое вышли, один не отметился</h1><p>Среда, 13:24. Рабочий день начался в 09:00</p><div class="tiles"></div><h2>План офиса</h2><div id="plan"></div></main></div>
+<svg width="0" height="0" style="position:absolute"><defs><pattern id="star" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.500" stroke-opacity=".55"><path d="M28 8 33.900 13.900H42.100V22.100L48 28 42.100 33.900V42.100H33.900L28 48 22.100 42.100H13.900V33.900L8 28 13.900 22.100V13.900H22.100Z"/><path d="M28 0v8M28 48v8M0 28h8M48 28h8M0 0l13.900 13.900M56 0 42.100 13.900M0 56l13.900-13.900M56 56 42.100 42.100"/></g></pattern></defs></svg>
+<script>
+document.querySelector('nav').innerHTML=NAV.map(n=>`<a>${n}</a>`).join('');
+const SK=['#f0c9a4','#d9a374','#a96f45'],HR=['#231a22','#5b3524','#1b2036'],SH=['#f2b12d','#fff','#f2b12d','#b92446','#f2b12d','#8ea0c4'];
+const bust=p=>`<g transform="translate(100 168)"><path d="M-72 92Q-70 22-24 14h48Q70 22 72 92z" fill="${SH[p.shirt]}"/><path d="M-13 18v-26h26v26q-13 13-26 0z" fill="${SK[p.skin]}" style="filter:brightness(.86)"/>${p.long?`<path d="M-41-38q0-44 41-44t41 44v54q-18 10-22-6h-38q-4 16-22 6z" fill="${HR[p.hair]}"/>`:''}<path d="M-29-36q0-32 29-32t29 32-29 40-29-40z" fill="${SK[p.skin]}"/><path d="M-32-34q-4-44 32-44t32 44q-8-18-26-21-20 12-38 21z" fill="${HR[p.hair]}"/><path d="M-14-29h6m16 0h6M-7-10q7 6 14 0" stroke="#1b2036" stroke-width="2.600" stroke-linecap="round" fill="none"/></g>`;
+function draw(dark){
+ document.querySelector('.tiles').innerHTML=[...PEOPLE].sort((a,b)=>'in out off'.indexOf(a.state)-'in out off'.indexOf(b.state)).map(p=>{const bg={in:'var(--tur)',out:'var(--cob)',off:'var(--raw)'}[p.state];
+  return `<div class="tile ${p.state}" style="background:${bg}"><svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.state!=='off'?'<rect width="200" height="250" fill="url(#star)" opacity=".55"/>':''}<g ${p.state==='off'?'opacity=".35"':''}>${bust(p)}</g><path d="M0 190h200v60H0z" fill="${bg}"/></svg><div><time>${p.came?hm(p.came):'—'}</time>${p.late&&p.came?`<i>+${p.late} мин</i>`:''}</div><div><b>${first(p)}</b><small>${p.where}</small></div></div>`}).join('');
+ const k=80,o=14;let g=`<rect width="${14.5*k+28}" height="${10*k+28}" fill="var(--cob)"/><rect x="${o}" y="${o}" width="${14.5*k}" height="${10*k}" fill="var(--plan)"/>`;
+ const C={meeting:'--cob',reception:'--saf',kitchen:'--tur',director:'--pom',storage:'--store',restroom:'--tur',server:'--cob'};
+ const f=(x,y,w,h,r=6,op=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="var(--plan)" opacity="${op}"/>`,ci=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plan)"/>`;
+ ROOMS.forEach(r=>{const x=o+r.x*k+4,y=o+r.y*k+4,w=r.w*k-8,h=r.d*k-8,cx=x+w/2;g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(${C[r.k]})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#star)" opacity=".3"/>`;
+  const top=r.y<5,fy=top?y+86:y+68;const dk=r.k==='reception';g+=`<text x="${x+18}" y="${y+36}" font-size="21" font-weight="600" fill="${dk?'#12245a':'#fff'}">${r.n}</text>`;
+  if(r.k==='meeting'){[0,1,2,3].forEach(i=>g+=ci(cx-75+i*50,fy-4,12)+ci(cx-75+i*50,fy+92,12));g+=f(cx-105,fy+16,210,56,28)}
+  if(r.k==='reception')g+=f(cx-72,fy+10,144,36,18)+ci(cx,fy-12,12)+f(x+16,fy+74,60,24)+f(x+w-76,fy+74,60,24);
+  if(r.k==='kitchen')g+=f(x+16,fy-26,w-32,28)+ci(cx,fy+58,28)+ci(cx-48,fy+58,11)+ci(cx+48,fy+58,11);
+  if(r.k==='director')g+=f(cx-62,fy+26,124,42)+ci(cx,fy+6,12)+f(x+w-40,fy-20,24,110);
+  if(r.k==='storage')[0,32,64].forEach(d=>g+=f(x+18,fy+d,w-36,18,3));
+  if(r.k==='restroom')[0,1,2].forEach(i=>g+=f(x+18+i*70,fy,56,60));
+  if(r.k==='server')[0,1,2,3,4,5].forEach(i=>g+=f(x+18+i*72,fy,54,74,4))});
+ g+=`<rect x="${o+6.2*k}" y="${o+10*k}" width="${2.1*k}" height="${o}" fill="var(--bg)"/><text x="${o+7.25*k}" y="${o+9.6*k}" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">Вход</text>`;
+ DESKS.forEach(q=>{const p=PEOPLE[q.n-1],x=o+q.x*k,y=o+q.y*k-6;g+=`<rect x="${x}" y="${y}" width="128" height="58" rx="5" fill="${p?'var(--cob)':'var(--raw)'}"/><rect x="${x+42}" y="${y+8}" width="44" height="7" rx="3" fill="${p?'#fff':'var(--soft)'}"/><text x="${x+64}" y="${y+41}" text-anchor="middle" font-size="17" font-weight="600" fill="${p?'#fff':'var(--ink)'}">ПК-${String(q.n).padStart(2,'0')}</text><circle cx="${x+64}" cy="${y+86}" r="19" fill="none" stroke="${p?'var(--cob)':'var(--soft)'}" stroke-width="2.500"/>${p?`<text x="${x+99}" y="${y+92}" font-size="16" font-weight="600" fill="var(--ink)">${first(p)}</text>`:''}`});
+ const pin=(x,y,p)=>`<g transform="translate(${x} ${y})"><clipPath id="c${p.id}"><circle r="27"/></clipPath><circle r="31" fill="var(--saf)"/><circle r="27" fill="var(--tur)"/><g clip-path="url(#c${p.id})"><g transform="translate(-36 -46) scale(.36)">${bust(p)}</g></g></g>`;
+ const r0=ROOMS[0],d4=DESKS[3];g+=pin(o+(r0.x+3.75)*k,o+2.1*k,PEOPLE[4])+pin(o+12.2*k,o+2.35*k,PEOPLE[0])+pin(o+d4.x*k+64,o+d4.y*k+80,PEOPLE[3]);
+ plan.innerHTML=`<svg viewBox="0 0 ${14.5*k+28} ${10*k+28}" role="img" aria-label="План офиса из глазурованных плиток">${g}</svg>`;
+}
+</script></html>

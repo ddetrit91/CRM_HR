@@ -1,55 +1,33 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'motion/react';
+import PasswordInput from './PasswordInput';
+import SubmitButton from './SubmitButton';
 import { loginAction, type LoginState } from '@/app/actions';
 
 export default function LoginForm() {
   const t = useTranslations('login');
   const te = useTranslations('errors');
-  const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
-  const [show, setShow] = useState(false);
+  const [state, action] = useActionState<LoginState, FormData>(loginAction, {});
   const errorKey = state.error === 'invalid' ? 'invalidLogin' : state.error;
 
   return (
-    <motion.form
-      action={action}
-      initial={{ opacity: 0, y: 24, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-      className="card w-full max-w-sm space-y-5 p-7 shadow-xl"
-    >
+    <form action={action} className="w-full space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <h2 className="heading">{t('title')}</h2>
         <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
       </div>
 
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">{t('login')}</span>
-        <input name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} required className="input" />
+        <input name="login" autoFocus autoComplete="username" defaultValue={state.login} autoCapitalize="none" spellCheck={false} required className="input" />
       </label>
 
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">{t('password')}</span>
-        <div className="relative">
-          <input
-            name="password"
-            type={show ? 'text' : 'password'}
-            autoComplete="current-password"
-            required
-            className="input pr-12"
-          />
-          <button
-            type="button"
-            onClick={() => setShow((v) => !v)}
-            className="absolute inset-y-0 right-2 px-2 text-sm text-muted hover:text-text"
-            aria-label={show ? t('hide') : t('show')}
-            title={show ? t('hide') : t('show')}
-          >
-            {show ? '🙈' : '👁'}
-          </button>
-        </div>
+        <PasswordInput name="password" autoComplete="current-password" required />
       </label>
 
       {errorKey && (
@@ -63,9 +41,7 @@ export default function LoginForm() {
         </motion.p>
       )}
 
-      <button className="btn btn-primary w-full" disabled={pending}>
-        {pending ? '…' : t('submit')}
-      </button>
-    </motion.form>
+      <SubmitButton className="btn btn-primary w-full !py-3">{t('submit')}</SubmitButton>
+    </form>
   );
 }

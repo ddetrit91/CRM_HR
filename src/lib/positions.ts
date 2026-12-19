@@ -7,6 +7,9 @@ type Row = Record<string, unknown>;
 export type LivePosition = {
   employeeId: number;
   name: string;
+  female: boolean;
+  // true while the open absence is a visit to a request (by car); lunch and personal are on foot
+  onRequest: boolean;
   status: Status;
   kind: 'plan' | 'geo';
   x: number | null;
@@ -53,7 +56,9 @@ export async function livePositions(now = new Date()): Promise<LivePosition[]> {
   const client = await db();
   const since = new Date(now.getTime() - LIVE_SECONDS * 1000).toISOString();
   const res = await client.execute({
-    sql: `SELECT p.employee_id, p.kind, p.x, p.y, p.lat, p.lon, p.source, p.at, e.full_name, e.status
+    sql: `SELECT p.employee_id, p.kind, p.x, p.y, p.lat, p.lon, p.source, p.at, e.full_name, e.gender, e.status,
+            EXISTS (SELECT 1 FROM absences a JOIN workdays w ON w.id = a.workday_id
+                    WHERE w.employee_id = e.id AND a.to_at IS NULL AND a.reason = 'request') AS on_request
           FROM positions p
           JOIN (SELECT MAX(id) AS id FROM positions GROUP BY employee_id) last ON last.id = p.id
           JOIN employees e ON e.id = p.employee_id
@@ -64,6 +69,8 @@ export async function livePositions(now = new Date()): Promise<LivePosition[]> {
   return res.rows.map((r: Row) => ({
     employeeId: Number(r.employee_id),
     name: String(r.full_name),
+    female: r.gender === 'f',
+    onRequest: Number(r.on_request) === 1,
     status: r.status as Status,
     kind: r.kind as 'plan' | 'geo',
     x: r.x == null ? null : Number(r.x),

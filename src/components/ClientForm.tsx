@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import SubmitButton from './SubmitButton';
+import { useErrorFocus } from './useErrorFocus';
 import { saveClientAction, type ClientFormState } from '@/app/crm-actions';
 import type { CrmClient } from '@/lib/clients';
 import MapPicker from './MapPicker';
@@ -11,8 +13,9 @@ export default function ClientForm({ client }: { client: CrmClient | null }) {
   const t = useTranslations('clients');
   const te = useTranslations('errors');
   const id = client?.id ?? null;
-  const [state, action, pending] = useActionState<ClientFormState, FormData>(saveClientAction.bind(null, id), {});
+  const [state, action] = useActionState<ClientFormState, FormData>(saveClientAction.bind(null, id), {});
   const v = state.values;
+  const form = useErrorFocus(state);
   const err = state.errors ?? {};
   const field = (k: keyof typeof err) => (err[k] ? <p className="mt-1 text-sm text-danger" role="alert">{te(err[k] as string)}</p> : null);
 
@@ -20,7 +23,7 @@ export default function ClientForm({ client }: { client: CrmClient | null }) {
   const lon = v ? Number(v.lon || NaN) : client?.lon;
 
   return (
-    <form action={action} className="card max-w-2xl space-y-5 p-6">
+    <form ref={form} action={action} className="card max-w-2xl space-y-5 p-6">
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('name')}</span>
         <input name="name" defaultValue={v?.name ?? client?.name} required className="input" />
@@ -43,7 +46,7 @@ export default function ClientForm({ client }: { client: CrmClient | null }) {
         {field('point')}
       </div>
       <div className="flex gap-3">
-        <button className="btn btn-primary" disabled={pending}>{pending ? '…' : t('save')}</button>
+        <SubmitButton>{t('save')}</SubmitButton>
         <Link href="/clients" className="btn btn-ghost">{t('cancel')}</Link>
       </div>
     </form>

@@ -1,11 +1,12 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { regeneratePlanAction, savePlanAction } from '@/app/office-actions';
 import { LIMITS, ZONE_KINDS, pad2, type ZoneKind } from '@/lib/plan-layout';
 import DeskTile from './DeskTile';
+import OfficeScene from './OfficeScene';
 import PlanCanvas, { ZoneBox } from './PlanCanvas';
 
 type Seat = { k: string; label: string; pc: string; x: number; y: number; employeeId: number | null };
@@ -47,6 +48,13 @@ export default function PlanEditor({ imageUrl, initial, employees }: Props) {
   const [sel, setSel] = useState<Sel>(null);
   const [draft, setDraft] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [dirty, setDirty] = useState(false);
+  // the browser asks before closing a tab with an unsaved plan
+  useEffect(() => {
+    if (!dirty) return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [dirty]);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const changeSeats = (fn: (v: Seat[]) => Seat[]) => {
@@ -203,12 +211,20 @@ export default function PlanEditor({ imageUrl, initial, employees }: Props) {
 
   const selSeat = sel?.type === 'seat' ? seats.find((s) => s.k === sel.k) : undefined;
   const selZone = sel?.type === 'zone' ? zones.find((z) => z.k === sel.k) : undefined;
+  const preview = useMemo(
+    () =>
+      seats.map((s) => {
+        const person = employees.find((p) => p.id === s.employeeId);
+        return { ...s, occupant: person ? { id: person.id, fullName: person.fullName, position: '', status: 'in' as const, female: false } : null };
+      }),
+    [seats, employees],
+  );
   const toolBtn = (id: Tool, text: string) => (
     <button
       type="button"
       aria-pressed={tool === id}
       onClick={() => setTool(id)}
-      className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${
+      className={`rounded-[.6rem] border px-3 py-2 text-sm font-medium ${
         tool === id ? 'border-accent bg-accent text-accent-fg' : 'border-border hover:bg-surface-2'
       }`}
     >
@@ -351,6 +367,13 @@ export default function PlanEditor({ imageUrl, initial, employees }: Props) {
         <button type="button" onClick={regenerate} disabled={pending} className="btn btn-ghost sm:ml-auto">{t('generate')}</button>
         <p className="w-full text-xs text-muted">{t('imageHint')}</p>
       </div>
+
+      {!imageUrl && (
+        <div className="pt-6">
+          <h2 className="heading">{t('preview')}</h2>
+          <OfficeScene seats={preview} zones={zones} label={t('preview')} />
+        </div>
+      )}
     </div>
   );
 }

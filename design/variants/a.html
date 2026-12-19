@@ -1,0 +1,78 @@
+<!doctype html><html lang="ru" data-start="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>А. Свет в офисе</title>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..700&display=swap" rel="stylesheet"><script src="common.js"></script>
+<style>
+:root{--sky:#c9dbe8;--sky2:#e9f1f6;--ink:#12263a;--soft:#486073;--line:#12263a24;--panel:#f7fafcd9;--lamp:#b85c00;--late:#b3261e;--btn:#12263a;--btnt:#fff}
+.dark{--sky:#0d1a2b;--sky2:#1a3049;--ink:#eaf1f8;--soft:#9db2c7;--line:#eaf1f81f;--panel:#12233799;--lamp:#ffc56e;--late:#ff8f75;--btn:#ffc56e;--btnt:#2a1800}
+*{box-sizing:border-box;margin:0}body{font:400 16px/1.45 Geologica,sans-serif;color:var(--ink);background:radial-gradient(90% 80% at 40% 45%,var(--sky2),var(--sky));min-height:100vh;overflow-x:hidden}
+header{display:flex;align-items:center;gap:28px;padding:20px 36px;flex-wrap:wrap}header b{font-weight:600;font-size:19px;letter-spacing:-.02em}
+nav{display:flex;gap:22px;font-size:15px;color:var(--soft);flex-wrap:wrap}nav :first-child{color:var(--ink);font-weight:500}header span{margin-left:auto;color:var(--soft);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:8px;padding:0 36px 80px 0}
+.stage{position:relative;min-width:0}.stage svg{overflow:visible;display:block;width:100%;height:auto;margin-top:34px}
+h1{position:absolute;left:36px;top:14px;font-weight:300;font-size:clamp(32px,3.1vw,46px);line-height:1.06;letter-spacing:-.04em;max-width:7em;z-index:2}
+aside{padding-top:8px}.alert{border-left:3px solid var(--late);padding:2px 0 2px 16px;margin-bottom:26px}.alert p{color:var(--soft);font-size:15px}.alert strong{font-weight:600;color:var(--late)}
+h2{font-weight:500;font-size:17px;margin:22px 0 4px}ul{list-style:none;padding:0}li{display:grid;grid-template-columns:40px 1fr auto;gap:13px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.lamp{width:40px;height:40px;display:block}li b{font-weight:500;display:block}li small{font-size:14px;color:var(--soft)}li time{font-size:15px;font-variant-numeric:tabular-nums;text-align:right}li time i{display:block;font-style:normal;font-size:13px;color:var(--late)}
+text{font-family:Geologica,sans-serif}
+@media(max-width:1000px){main{grid-template-columns:1fr;padding:0 16px 90px}h1{position:static;margin:8px 0}header{padding:16px}aside{padding:0}}
+</style>
+<header><b>Офис-CRM</b><nav></nav><span>Среда, 13:24</span></header>
+<main><section class="stage"><h1>Трое в офисе, двое вышли</h1><div id="plan"></div></section>
+<aside><div class="alert"><strong>Жасур не отметился</strong><p>Рабочий день идёт 4 ч 24 мин</p></div><div id="list"></div></aside></main>
+<script>
+document.querySelector('nav').innerHTML=NAV.map(n=>`<span>${n}</span>`).join('').replaceAll('span','a');
+const C30=Math.cos(Math.PI/6),S=58,iso=(x,y,z=0)=>[(x-y)*C30*S,((x+y)*.5-z)*S];
+const pts=a=>a.map(p=>iso(...p).map(v=>v.toFixed(1)).join()).join(' ');
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+function draw(dark){
+ const K=dark?'#0a1524':'#41586b';
+ const M=dark?{floor:'#2a3f57',wall:'#3d5670',wood:'#80664d',white:'#8ea3b8',dark:'#24364a',off:'#33485f',green:'#3f7d62',metal:'#566d85'}:{floor:'#d9c3a0',wall:'#f3f7fa',wood:'#b98a5a',white:'#ffffff',dark:'#33495c',off:'#cfdae2',green:'#4f9a72',metal:'#9fb2c1'};
+ const items=[];const add=(k,s)=>items.push([k,s]);
+ const face=(p,f,o=1)=>`<polygon points="${pts(p)}" fill="${f}" ${o<1?`fill-opacity="${o}"`:''}/>`;
+ const box=(x,y,z,w,d,h,c,o=1,k)=>{const t=z+h;add(k??(x+w/2+y+d/2+z*.02),
+  face([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,t],[x,y+d,t]],mix(c,K,.22),o)+face([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,t],[x+w,y,t]],mix(c,K,.42),o)+face([[x,y,t],[x+w,y,t],[x+w,y+d,t],[x,y+d,t]],dark?c:mix(c,'#ffffff',.18),o));};
+ const cyl=(x,y,z,r,h,c,k)=>{const [a,b]=iso(x,y,z),R=r*S*1.22,q=R*.5,H=h*S;add(k??(x+y+z*.02),`<path d="M${a-R} ${b-H}v${H}a${R} ${q} 0 0 0 ${2*R} 0v${-H}z" fill="${mix(c,K,.32)}"/><ellipse cx="${a}" cy="${b-H}" rx="${R}" ry="${q}" fill="${dark?c:mix(c,'#ffffff',.18)}"/>`)};
+ const glow=(x,y,r,o=.55)=>{const [a,b]=iso(x,y);return `<ellipse cx="${a}" cy="${b}" rx="${r*S*1.2}" ry="${r*S*.62}" fill="url(#g)" opacity="${o}"/>`};
+ const SH=['#e8694a','#3f7fd1','#e0a12e','#2f9e83','#b65fb0','#6b7fa0'],SK=['#f0c9a4','#d9a374','#a96f45'],HR=['#2a1c15','#54331e','#1a1a22'];
+ const person=(x,y,p,sit)=>{const [a,b]=iso(x,y,sit?.28:0),c=SH[p.shirt],s=SK[p.skin],h=HR[p.hair],L=sit?0:19;
+  add(x+y+.35,`<g transform="translate(${a} ${b})"><ellipse cx="0" cy="1" rx="14" ry="6" fill="#000" opacity=".22"/>${sit?'':`<path d="M-7 ${-L}h6v${L-1}h-6zM1 ${-L}h6v${L-1}h-6z" fill="#27364a"/>`}
+  <path d="M-11 ${-L}v-17q0-11 11-11t11 11v17q-11 5-22 0z" fill="${c}"/><path d="M4 ${-L-27}q7 2 7 10v17q-3 2-7 2.6z" fill="#000" opacity=".16"/>
+  ${p.long?`<path d="M-10 ${-L-38}q0-13 10-13t10 13v13h-20z" fill="${h}"/>`:''}<rect x="-3" y="${-L-31}" width="6" height="7" fill="${mix(s,'#000000',.15)}"/><circle cx="0" cy="${-L-38}" r="9" fill="${s}"/><path d="M-9.3 ${-L-37}q-1-12.500 9.300-12.500t9.300 12.500q-3-6-9.300-6t-9.300 6z" fill="${h}"/></g>`)};
+ const cut=(x,y,w,d)=>{const n=Math.max(1,Math.round(Math.max(w,d)*2));for(let i=0;i<n;i++)w>d?box(x+w*i/n,y,0,w/n+.005,d,.95,M.wall,dark?.6:.82):box(x,y+d*i/n,0,w,d/n+.005,.95,M.wall,dark?.6:.82)};
+ // ground + floor + outer walls
+ let base=face([[-.5,-.5,-.35],[15,-.5,-.35],[15,10.5,-.35],[-.5,10.5,-.35]],'#000',.0)+`<ellipse cx="${iso(7.25,5)[0]}" cy="${iso(7.25,5)[1]+70}" rx="720" ry="400" fill="url(#sh)" opacity="${dark?.6:.35}"/>`;
+ base+=face([[0,10,-.3],[14.5,10,-.3],[14.5,10,0],[0,10,0]],mix(M.floor,K,.45))+face([[14.5,0,-.3],[14.5,10,-.3],[14.5,10,0],[14.5,0,0]],mix(M.floor,K,.62))+face([[0,0,0],[14.5,0,0],[14.5,10,0],[0,10,0]],M.floor);
+ for(let y=.5;y<10;y+=.5)base+=`<polyline points="${pts([[0,y,0],[14.5,y,0]])}" stroke="${mix(M.floor,K,.2)}" fill="none" stroke-width="1"/>`;
+ const RF={meeting:'#5b7fb0',reception:'#c98a4b',kitchen:'#d8b24a',director:'#7a6aa8',storage:'#7c8b98',restroom:'#5fa3a8',server:'#586b8c'};
+ ROOMS.forEach(r=>base+=face([[r.x,r.y,0],[r.x+r.w,r.y,0],[r.x+r.w,r.y+r.d,0],[r.x,r.y+r.d,0]],mix(M.floor,RF[r.k],dark?.3:.36)));
+ base+=face([[0,0,0],[14.5,0,0],[14.5,0,2.3],[0,0,2.3]],mix(M.wall,K,.12))+face([[0,0,0],[0,10,0],[0,10,2.3],[0,0,2.3]],mix(M.wall,K,.28));
+ const win=dark?'#f6d9a3':'#a9d2ee';for(let i=0;i<6;i++){const x=.5+i*2.38;base+=face([[x,0,.8],[x+1.7,0,.8],[x+1.7,0,2],[x,0,2]],dark?'#28486c':win)}for(let i=0;i<3;i++){const y=3.2+i*1.55;base+=face([[0,y,.8],[0,y+1.1,.8],[0,y+1.1,2],[0,y,2]],dark?'#213d5d':mix(win,K,.12))}
+ if(dark)[[2.1,1.5,1.9],[12.700,1.5,1.800],[8.6,4.7,1.5],[9.2,1.4,1.6],[7.2,9.3,1.3]].forEach(([x,y,r])=>base+=glow(x,y,r,.75));
+ // partitions
+ [4.3,7.6,10.9].forEach(x=>cut(x-.04,0.05,.08,2.85));[[0,3.2],[4.3,2.2],[7.6,2.3],[10.9,2.5]].forEach(([x,w])=>cut(x,2.86,w,.08));
+ cut(0,7.8,2.1,.08);cut(2.9,7.8,2.2,.08);cut(8.5,7.8,4.6,.08);[2.86,6,8.5].forEach(x=>cut(x,7.85,.08,2.1));
+ // furniture
+ const chair=(x,y,c=M.metal)=>{cyl(x,y,0,.2,.38,c)};
+ [1.1,1.9,2.7].forEach(x=>{chair(x,.62);chair(x,2.2)});box(.75,.95,0,2.5,.95,.62,M.wood);box(1.4,.06,.95,1.5,.06,.8,M.dark,1,-1);
+ box(4.9,1.3,0,1.9,.5,.85,M.wood);chair(5.8,.8);box(6.9,.3,0,.45,1.1,.4,RF.reception);cyl(4.7,.5,0,.2,.35,M.white);cyl(4.7,.5,.35,.28,.5,M.green);
+ box(7.8,.15,0,2.7,.55,.75,M.white);box(10.05,.15,.75,.5,.5,.6,M.metal);cyl(9.2,1.85,0,.46,.62,M.white);chair(8.45,1.85);chair(9.95,1.75);
+ box(11.5,1.1,0,1.7,.7,.62,M.wood);box(12.1,1.2,.62,.55,.08,.42,M.dark);box(11.1,.12,0,3.1,.3,1.5,M.wood);cyl(14.1,2.3,0,.18,.3,M.white);cyl(14.1,2.3,.3,.27,.55,M.green);
+ [8.1,8.75,9.4].forEach(y=>box(.25,y,0,2.2,.3,1.1,M.metal));[3.2,4.1,5].forEach(x=>box(x,8.2,0,.7,.75,.9,M.white));
+ [9.1,10.1,11.1,12.1,13.1].forEach((x,i)=>{box(x,8.35,0,.65,.95,1.35,M.dark);const [a,b]=iso(x+.2,9.3,1);add(x+18.5,[0,1,2].map(j=>`<circle cx="${a+j*9}" cy="${b+j*5+ (i%2)*9}" r="2.300" fill="${j===i%3?'#ffb35c':'#5fe0b0'}"/>`).join(''))});
+ DESKS.forEach(q=>{const p=PEOPLE[q.n-1],lit=p&&p.state==='in'&&p.id===4||p&&p.id===0;const c=p?M.wood:M.off;
+  if(lit)base+=glow(q.x+.8,q.y+.6,1.5,dark?1:.5);
+  box(q.x,q.y,0,1.6,.72,.6,c);box(q.x+.5,q.y+.14,.6,.65,.07,.44,lit?(dark?'#ffe3ad':'#5aa9e6'):M.dark);
+  if(p){cyl(q.x+1.35,q.y+.2,.6,.06,.34,lit?'#ffc56e':M.metal)}chair(q.x+.8,q.y+1.05,p?M.metal:M.off);
+  if(lit)person(q.x+.8,q.y+1.12,p,1);});
+ person(12.4,2.25,PEOPLE[0]);person(3.55,1.6,PEOPLE[4]);
+ items.sort((a,b)=>a[0]-b[0]);
+ // labels
+ let lab='';const tag=(x,y,z,t,s)=>{const [a,b]=iso(x,y,z),w=t.length*8.600+22;lab+=`<g transform="translate(${a} ${b})"><rect x="${-w/2}" y="-28" width="${w}" height="26" rx="13" fill="${s?(dark?'#ffc56e':'#12263a'):(dark?'#0d1a2b':'#fff')}" fill-opacity="${s?1:.82}"/><text y="-10" text-anchor="middle" font-size="14" font-weight="500" fill="${s?(dark?'#2a1800':'#fff'):(dark?'#b9cbdd':'#33495c')}">${t}</text></g>`};
+ ROOMS.forEach(r=>{const front=r.y>5;const [a,b]=iso(r.x+r.w*.5,front?10:0,front?-.3:2.3);lab+=`<text x="${a}" y="${b}" font-size="17" font-weight="500" fill="${dark?'#a9bfd5':'#33495c'}" text-anchor="middle" transform="rotate(30 ${a} ${b}) translate(0 ${front?24:-10})">${r.n}</text>`});
+ tag(12.4,2.25,1.12,'Рустам',1);tag(3.55,1.6,1.12,'Малика',1);tag(DESKS[3].x+.8,DESKS[3].y+1.12,1.1,'Бобур',1);
+ [1,2,5].forEach(i=>tag(DESKS[i].x+.8,DESKS[i].y+.4,1.15,first(PEOPLE[i])));
+ const X0=iso(0,10)[0]-30,X1=iso(14.5,0)[0]+40,Y0=-2.3*S-30,Y1=iso(14.5,10)[1]+50;
+ document.getElementById('plan').innerHTML=`<svg viewBox="${X0} ${Y0} ${X1-X0} ${Y1-Y0}" role="img" aria-label="Макет офиса: свет горит там, где есть люди"><defs><radialGradient id="g"><stop offset="0" stop-color="#ffc56e" stop-opacity=".7"/><stop offset="1" stop-color="#ffc56e" stop-opacity="0"/></radialGradient><radialGradient id="sh"><stop offset=".55" stop-color="#04101e" stop-opacity=".7"/><stop offset="1" stop-color="#04101e" stop-opacity="0"/></radialGradient></defs>${base}${items.map(i=>i[1]).join('')}${lab}</svg>`;
+ const lamp=s=>`<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true">${s==='in'?'<circle cx="20" cy="22" r="18" fill="var(--lamp)" opacity=".22"/>':''}<path d="M11 24 16 9h8l5 15z" fill="${s==='in'?'var(--lamp)':'none'}" stroke="${s==='in'?'var(--lamp)':'var(--soft)'}" stroke-width="1.600" ${s==='out'?'stroke-dasharray="3 3"':''}/><path d="M20 24v9m-6 0h12" stroke="var(--soft)" stroke-width="1.600" fill="none"/></svg>`;
+ list.innerHTML=[['in','В офисе'],['out','Вне офиса'],['off','Не на работе']].map(([s,t])=>`<h2>${t}</h2><ul>${PEOPLE.filter(p=>p.state===s).map(p=>`<li>${lamp(s)}<div><b>${p.name}</b><small>${p.where}</small></div><time>${p.came?hm(p.came):''}${p.late&&p.came?`<i>+${p.late} мин</i>`:''}</time></li>`).join('')}</ul>`).join('');
+}
+</script></html>

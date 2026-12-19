@@ -2,41 +2,64 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/lib/auth';
 import { logoutAction } from '@/app/actions';
+import Avatar from '@/components/Avatar';
 import LocaleSwitch from '@/components/LocaleSwitch';
+import MobileMenu from '@/components/MobileMenu';
+import NavLinks from '@/components/NavLinks';
+import PageTransition from '@/components/PageTransition';
+import SubmitButton from '@/components/SubmitButton';
 import ThemeToggle from '@/components/ThemeToggle';
+import Toaster from '@/components/Toaster';
+
+const ON_PHONE = ['dashboard', 'me', 'office', 'requests'];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const t = await getTranslations('nav');
   const app = await getTranslations('app');
   const roles = await getTranslations('roles');
+  const ts = await getTranslations('status');
+  const isAdmin = user.role === 'admin';
+  const pages = ['dashboard', 'me', 'office', 'map', 'requests', ...(isAdmin ? ['clients', 'reports'] : []), 'employees']
+    .map((p) => ({ href: `/${p}`, text: t(p) }));
+  const onPhone = (l: { href: string }) => ON_PHONE.includes(l.href.slice(1));
+  const logout = (
+    <form action={logoutAction}>
+      <SubmitButton className="btn btn-quiet text-sm">{t('logout')}</SubmitButton>
+    </form>
+  );
+  const me = (
+    <Link href="/me" className="flex items-center gap-2 text-sm leading-tight" title={ts(user.status)} data-testid="whoami">
+      <Avatar id={user.id} female={user.gender === 'f'} status={user.status} className="size-9" />
+      <span className="xl:hidden 2xl:block lg:max-xl:hidden">
+        {user.fullName}
+        <span className="block text-muted">{roles(user.role)}, {ts(user.status).toLowerCase()}</span>
+      </span>
+    </Link>
+  );
 
   return (
-    <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-16">
-      <header className="z-10 sm:sticky sm:top-0 -mx-4 mb-8 flex flex-wrap items-center gap-3 border-b border-border bg-bg/80 px-4 py-3 backdrop-blur">
-        <Link href="/dashboard" className="mr-2 text-lg font-extrabold tracking-tight">{app('name')}</Link>
-        <nav className="flex flex-wrap gap-1 text-sm font-medium">
-          <Link href="/me" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('me')}</Link>
-          <Link href="/dashboard" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('dashboard')}</Link>
-          <Link href="/office" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('office')}</Link>
-          <Link href="/map" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('map')}</Link>
-          <Link href="/requests" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('requests')}</Link>
-          {user.role === 'admin' && <Link href="/clients" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('clients')}</Link>}
-          {user.role === 'admin' && <Link href="/reports" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('reports')}</Link>}
-          <Link href="/employees" className="rounded-lg px-3 py-1.5 hover:bg-surface-2">{t('employees')}</Link>
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="hidden text-sm text-muted sm:inline" data-testid="whoami">
-            {user.fullName} · {roles(user.role)}
-          </span>
+    <div className="mx-auto min-h-dvh max-w-[100rem] overflow-x-clip px-4 pb-32 lg:px-8 lg:pb-20">
+      <a href="#content" className="skip btn btn-primary">{t('skip')}</a>
+      <header className="bar">
+        <Link href="/dashboard" className="brand">{app('name')}</Link>
+        <NavLinks label={t('menu')} links={pages} />
+        <div className="ml-auto hidden items-center gap-1 lg:flex">
+          {me}
           <LocaleSwitch />
           <ThemeToggle />
-          <form action={logoutAction}>
-            <button className="btn btn-ghost !py-1.5 text-sm">{t('logout')}</button>
-          </form>
+          {logout}
         </div>
+        <div className="ml-auto lg:hidden"><ThemeToggle /></div>
       </header>
-      {children}
+      <main id="content" tabIndex={-1} className="pt-8 outline-none lg:pt-12"><PageTransition>{children}</PageTransition></main>
+      <MobileMenu label={t('menu')} more={t('more')} close={t('close')} main={pages.filter(onPhone)} rest={pages.filter((l) => !onPhone(l))}>
+        {me}
+        <span className="ml-auto" />
+        <LocaleSwitch />
+        {logout}
+      </MobileMenu>
+      <Toaster />
     </div>
   );
 }

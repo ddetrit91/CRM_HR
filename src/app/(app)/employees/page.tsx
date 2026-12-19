@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireWorking } from '@/lib/auth';
 import { listEmployees } from '@/lib/employees';
+import SearchList from '@/components/SearchList';
+import Avatar from '@/components/Avatar';
 import StatusBadge from '@/components/StatusBadge';
 
 export default async function EmployeesPage() {
@@ -10,45 +12,34 @@ export default async function EmployeesPage() {
   const t = await getTranslations('employees');
   const roles = await getTranslations('roles');
   const people = await listEmployees();
+  const items = people.map((p) => ({
+    id: p.id,
+    text: `${p.fullName} ${p.position} ${p.seatLabel ?? ''} ${isAdmin ? p.login : ''}`,
+    node: (
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_11rem]">
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar id={p.id} female={p.gender === 'f'} status={p.status} className="size-12" />
+          <div className="min-w-0">
+          {isAdmin
+            ? <Link href={`/employees/${p.id}`} className="link text-lg font-medium">{p.fullName}</Link>
+            : <span className="text-lg font-medium">{p.fullName}</span>}
+          <div className="text-sm text-muted">{p.position}{p.role === 'admin' && `, ${roles('admin').toLowerCase()}`}</div>
+          </div>
+        </div>
+        <div className="justify-self-end md:order-last md:justify-self-start"><StatusBadge status={p.status} /></div>
+        <div className="text-sm text-muted">{p.seatLabel ? `${t('seat')}: ${p.seatLabel}` : t('noSeat')}</div>
+        <div className="truncate text-sm text-muted max-md:justify-self-end">{isAdmin && `${t('login')}: ${p.login}`}</div>
+      </div>
+    ),
+  }));
 
   return (
-    <section className="space-y-6">
+    <section className="mx-auto max-w-6xl space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
-        {isAdmin && <Link href="/employees/new" className="btn btn-primary">+ {t('add')}</Link>}
+        <h1 className="title">{t('title')}</h1>
+        {isAdmin && <Link href="/employees/new" className="btn btn-primary">{t('add')}</Link>}
       </div>
-      <div className="card overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-border text-muted">
-            <tr>
-              <th className="p-3 font-medium">{t('name')}</th>
-              <th className="p-3 font-medium">{t('position')}</th>
-              {isAdmin && <th className="p-3 font-medium">{t('login')}</th>}
-              <th className="p-3 font-medium">{t('seat')}</th>
-              <th className="p-3 font-medium">{t('role')}</th>
-              <th className="p-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {people.map((p) => (
-              <tr key={p.id} className="border-b border-border/60 last:border-0">
-                <td className="p-3 font-medium">{p.fullName}</td>
-                <td className="p-3">{p.position}</td>
-                {isAdmin && <td className="p-3 font-mono text-xs">{p.login}</td>}
-                <td className="p-3">{p.seatLabel ?? '—'}</td>
-                <td className="p-3">{roles(p.role)}</td>
-                <td className="p-3 text-right">
-                  {isAdmin ? (
-                    <Link href={`/employees/${p.id}`} className="btn btn-ghost !py-1 text-sm">{t('edit')}</Link>
-                  ) : (
-                    <StatusBadge status={p.status} />
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SearchList items={items} label={t('search')} />
     </section>
   );
 }

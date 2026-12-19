@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import SubmitButton from './SubmitButton';
+import { useErrorFocus } from './useErrorFocus';
 import { saveRequestAction, type RequestFormState } from '@/app/crm-actions';
 import { REQUEST_STATUSES } from '@/lib/request-rules';
 import type { CrmRequest } from '@/lib/requests';
@@ -19,13 +21,14 @@ export default function RequestForm({ request, clients, employees, presetClientI
   const ts = useTranslations('reqStatus');
   const te = useTranslations('errors');
   const id = request?.id ?? null;
-  const [state, action, pending] = useActionState<RequestFormState, FormData>(saveRequestAction.bind(null, id), {});
+  const [state, action] = useActionState<RequestFormState, FormData>(saveRequestAction.bind(null, id), {});
   const v = state.values;
+  const form = useErrorFocus(state);
   const err = state.errors ?? {};
   const field = (k: keyof typeof err) => (err[k] ? <p className="mt-1 text-sm text-danger" role="alert">{te(err[k] as string)}</p> : null);
 
   return (
-    <form action={action} className="card max-w-2xl space-y-5 p-6">
+    <form ref={form} action={action} className="card max-w-2xl space-y-5 p-6">
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('client')}</span>
         <select name="clientId" defaultValue={v?.clientId ?? request?.clientId ?? presetClientId ?? ''} required className="input">
@@ -67,7 +70,7 @@ export default function RequestForm({ request, clients, employees, presetClientI
         {field('due')}
       </label>
       <div className="flex gap-3">
-        <button className="btn btn-primary" disabled={pending}>{pending ? '…' : t('save')}</button>
+        <SubmitButton>{t('save')}</SubmitButton>
         <Link href="/requests" className="btn btn-ghost">{t('cancel')}</Link>
       </div>
     </form>

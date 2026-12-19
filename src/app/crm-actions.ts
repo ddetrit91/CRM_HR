@@ -6,6 +6,7 @@ import { requireAdmin, requireUser } from '@/lib/auth';
 import { getClientById, insertClient, updateClientRow } from '@/lib/clients';
 import { assignExecutor, getRequest, insertRequest, setStatus, updateRequestRow } from '@/lib/requests';
 import { parseClientForm, parseRequestForm, type ClientErrors, type RequestErrors } from '@/lib/crm-validation';
+import { setFlash } from '@/lib/set-flash';
 import { EXECUTOR_STATUSES, isRequestStatus } from '@/lib/request-rules';
 import { getEmployee } from '@/lib/employees';
 
@@ -31,6 +32,7 @@ export async function saveClientAction(id: number | null, _prev: ClientFormState
     await updateClientRow(id, parsed.value);
   }
   refresh();
+  await setFlash('clientSaved', { name: parsed.value.name });
   redirect('/clients');
 }
 
@@ -50,29 +52,32 @@ export async function saveRequestAction(id: number | null, _prev: RequestFormSta
     await updateRequestRow(id, v);
   }
   refresh();
+  await setFlash('requestSaved', { name: v.title });
   redirect('/requests');
 }
 
 // Quick assignment from the list (manager only). Empty value removes the executor.
-export async function assignRequestAction(fd: FormData) {
+export async function assignRequestAction(fd: FormData): Promise<boolean> {
   await requireAdmin();
   const requestId = Number(fd.get('requestId'));
   const raw = String(fd.get('executorId') ?? '');
   const executorId = raw === '' ? null : Number(raw);
-  if (!Number.isInteger(requestId)) return;
-  if (executorId !== null && (!Number.isInteger(executorId) || !(await getEmployee(executorId)))) return;
+  if (!Number.isInteger(requestId)) return false;
+  if (executorId !== null && (!Number.isInteger(executorId) || !(await getEmployee(executorId)))) return false;
   await assignExecutor(requestId, executorId);
   refresh();
+  return true;
 }
 
 // The executor moves their own request between assigned / in progress / done.
-export async function setMyRequestStatusAction(fd: FormData) {
+export async function setMyRequestStatusAction(fd: FormData): Promise<boolean> {
   const user = await requireUser();
   const requestId = Number(fd.get('requestId'));
   const status = fd.get('status');
-  if (!Number.isInteger(requestId) || !isRequestStatus(status) || !EXECUTOR_STATUSES.includes(status)) return;
+  if (!Number.isInteger(requestId) || !isRequestStatus(status) || !EXECUTOR_STATUSES.includes(status)) return false;
   const request = await getRequest(requestId);
-  if (!request || request.executorId !== user.id) return;
+  if (!request || request.executorId !== user.id) return false;
   await setStatus(requestId, status);
   refresh();
+  return true;
 }

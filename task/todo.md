@@ -18,6 +18,13 @@
 - [x] Excel report (Сводка + По дням) — page /reports, API /api/reports/export
 - [ ] MCP read-only endpoint
 - [ ] Phone geolocation button (navigator.geolocation -> POST kind geo; API ready, UI not built)
-- [ ] Lenis smooth scroll, parallax / scroll-driven effects
+- [x] Parallax / scroll-driven effects (no Lenis, see decisions)
 - [ ] Tracks history page
-- [ ] git init + first commit (follow secret-safety checklist)
+
+## Редизайн (ветка design/opus-redesign)
+- [x] Сохранить версию до редизайна (коммит 04a2eca)
+- [x] PRD и SPEC сверены с кодом
+- [x] DESIGN.md и три варианта в design/variants
+- [x] Пользователь выбрал «Свет в офисе» (17.12.2026)
+- [x] Переделать сайт в выбранном стиле, проверить скриншотами
+- [x] Современный слой: шрифты, параллакс, переходы; понятные отклики, поиск, меню на телефоне, страницы «не найдено» и «сбой»

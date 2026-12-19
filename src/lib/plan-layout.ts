@@ -7,10 +7,6 @@ export type LayoutSeat = { label: string; pc: string; x: number; y: number; empl
 export type LayoutZone = { kind: ZoneKind; name: string; x: number; y: number; w: number; h: number };
 export type Layout = { seats: LayoutSeat[]; zones: LayoutZone[] };
 
-export const ZONE_ICON: Record<ZoneKind, string> = {
-  kitchen: '☕', meeting: '👥', restroom: '🚻', reception: '🛎', server: '🖥', lounge: '🛋', director: '💼', print: '🖨', storage: '📦', phone: '📞',
-};
-
 export const LIMITS = { seats: 60, zones: 40, label: 10, pc: 20, zoneName: 40, minZone: 2 };
 // Width / height of the generated (picture-less) plan.
 export const PLAN_ASPECT = 1.45;

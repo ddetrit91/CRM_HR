@@ -9,8 +9,8 @@ export default async function NewRequestPage({ searchParams }: { searchParams: P
   const t = await getTranslations('requests');
   const preset = Number((await searchParams).client);
   return (
-    <section className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">{t('newTitle')}</h1>
+    <section className="mx-auto max-w-6xl space-y-6">
+      <h1 className="title">{t('newTitle')}</h1>
       <RequestForm
         request={null}
         clients={await listClients()}

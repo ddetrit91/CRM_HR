@@ -18,7 +18,7 @@ export type CrmRequest = {
   dueDate: string | null;
 };
 
-export type RequestFilter = { status?: RequestStatus; executorId?: number | 'none'; onlyExecutor?: number };
+export type RequestFilter = { status?: RequestStatus; executorId?: number | 'none'; onlyExecutor?: number; clientId?: number };
 
 export type RequestInput = {
   clientId: number;
@@ -63,6 +63,10 @@ function where(f: RequestFilter) {
   if (f.status) {
     parts.push('r.status = ?');
     args.push(f.status);
+  }
+  if (f.clientId !== undefined) {
+    parts.push('r.client_id = ?');
+    args.push(f.clientId);
   }
   if (f.executorId === 'none') parts.push('r.executor_id IS NULL');
   else if (f.executorId !== undefined) {

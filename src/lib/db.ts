@@ -40,6 +40,7 @@ const SCHEMA = [
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('admin','employee')),
     language TEXT NOT NULL DEFAULT 'ru' CHECK (language IN ('ru','uz')),
+    gender TEXT NOT NULL DEFAULT 'm' CHECK (gender IN ('m','f')),
     seat_id INTEGER UNIQUE REFERENCES seats(id) ON DELETE SET NULL,
     status TEXT NOT NULL DEFAULT 'off' CHECK (status IN ('off','out','in')),
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -107,6 +108,18 @@ async function addSeatPcColumn(client: Client) {
   if (!cols.rows.some((r) => r.name === 'pc')) await client.execute('ALTER TABLE seats ADD COLUMN pc TEXT');
 }
 
+// The portrait is drawn by gender. Older rows get a guess from the first name (an ending in -a / -ya is feminine); the form corrects it.
+async function addGenderColumn(client: Client) {
+  const cols = await client.execute('PRAGMA table_info(employees)');
+  if (cols.rows.some((r) => r.name === 'gender')) return;
+  await client.execute("ALTER TABLE employees ADD COLUMN gender TEXT NOT NULL DEFAULT 'm' CHECK (gender IN ('m','f'))");
+  const people = await client.execute('SELECT id, full_name FROM employees');
+  for (const r of people.rows) {
+    const first = String(r.full_name).trim().split(/\s+/)[0].toLowerCase();
+    if (/[ая]$/.test(first) || /a$/.test(first)) await client.execute({ sql: "UPDATE employees SET gender = 'f' WHERE id = ?", args: [Number(r.id)] });
+  }
+}
+
 async function upgradeOldTables(client: Client) {
   const clientsOld = (await tableSql(client, 'clients')).includes('contact');
   const requestsOld = !(await tableSql(client, 'requests')).includes("'assigned'");
@@ -150,6 +163,7 @@ export async function db(): Promise<Client> {
     await client.execute('PRAGMA foreign_keys = ON');
     await client.batch(SCHEMA, 'write');
     await addSeatPcColumn(client);
+    await addGenderColumn(client);
     await upgradeOldTables(client);
   })();
   await g.__officeDbReady;

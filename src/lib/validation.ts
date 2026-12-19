@@ -1,4 +1,4 @@
-export type FieldErrors = Partial<Record<'fullName' | 'position' | 'login' | 'password' | 'role' | 'language' | 'seat', string>>;
+export type FieldErrors = Partial<Record<'fullName' | 'position' | 'login' | 'password' | 'role' | 'language' | 'gender' | 'seat', string>>;
 
 export type ParsedEmployee = {
   fullName: string;
@@ -7,6 +7,7 @@ export type ParsedEmployee = {
   password: string;
   role: 'admin' | 'employee';
   language: 'ru' | 'uz';
+  gender: 'm' | 'f';
   seatId: number | null;
 };
 
@@ -26,6 +27,7 @@ export function parseEmployeeForm(fd: FormData, { passwordRequired }: { password
   const password = String(fd.get('password') ?? '');
   const role = get('role');
   const language = get('language');
+  const gender = get('gender');
   const seatRaw = get('seat');
 
   if (fullName.length < 2 || fullName.length > 80) errors.fullName = 'nameLength';
@@ -33,6 +35,7 @@ export function parseEmployeeForm(fd: FormData, { passwordRequired }: { password
   if (!LOGIN_RE.test(login)) errors.login = 'loginFormat';
   if (role !== 'admin' && role !== 'employee') errors.role = 'invalid';
   if (language !== 'ru' && language !== 'uz') errors.language = 'invalid';
+  if (gender !== 'm' && gender !== 'f') errors.gender = 'invalid';
 
   if (password || passwordRequired) {
     if (password.length < PASSWORD_MIN) errors.password = 'passwordShort';
@@ -49,6 +52,6 @@ export function parseEmployeeForm(fd: FormData, { passwordRequired }: { password
   if (Object.keys(errors).length) return { ok: false as const, errors };
   return {
     ok: true as const,
-    value: { fullName, position, login, password, role, language, seatId } as ParsedEmployee,
+    value: { fullName, position, login, password, role, language, gender, seatId } as ParsedEmployee,
   };
 }

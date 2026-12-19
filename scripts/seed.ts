@@ -9,12 +9,12 @@ import { ensurePlan } from '../src/lib/office-plan';
 
 
 const PEOPLE = [
-  { fullName: 'Рустам Каримов', position: 'Руководитель студии', login: 'admin', role: 'admin', language: 'ru' },
-  { fullName: 'Алишер Юсупов', position: 'Frontend-разработчик', login: 'alisher', role: 'employee', language: 'uz' },
-  { fullName: 'Дилноза Рахимова', position: 'UI/UX-дизайнер', login: 'dilnoza', role: 'employee', language: 'uz' },
-  { fullName: 'Бобур Хамидов', position: 'Backend-разработчик', login: 'bobur', role: 'employee', language: 'ru' },
-  { fullName: 'Малика Саидова', position: 'Проект-менеджер', login: 'malika', role: 'employee', language: 'ru' },
-  { fullName: 'Жасур Орипов', position: 'QA-инженер', login: 'jasur', role: 'employee', language: 'uz' },
+  { fullName: 'Рустам Каримов', position: 'Руководитель студии', login: 'admin', role: 'admin', language: 'ru', gender: 'm' },
+  { fullName: 'Алишер Юсупов', position: 'Frontend-разработчик', login: 'alisher', role: 'employee', language: 'uz', gender: 'm' },
+  { fullName: 'Дилноза Рахимова', position: 'UI/UX-дизайнер', login: 'dilnoza', role: 'employee', language: 'uz', gender: 'f' },
+  { fullName: 'Бобур Хамидов', position: 'Backend-разработчик', login: 'bobur', role: 'employee', language: 'ru', gender: 'm' },
+  { fullName: 'Малика Саидова', position: 'Проект-менеджер', login: 'malika', role: 'employee', language: 'ru', gender: 'f' },
+  { fullName: 'Жасур Орипов', position: 'QA-инженер', login: 'jasur', role: 'employee', language: 'uz', gender: 'm' },
 ] as const;
 
 const newPassword = () => randomBytes(9).toString('base64url');
@@ -87,9 +87,9 @@ async function main() {
   for (const p of PEOPLE) {
     const password = newPassword();
     await client.execute({
-      sql: `INSERT INTO employees (full_name, position, login, password_hash, role, language)
-            VALUES (?, ?, ?, ?, ?, ?)`,
-      args: [p.fullName, p.position, p.login, await hashPassword(password), p.role, p.language],
+      sql: `INSERT INTO employees (full_name, position, login, password_hash, role, language, gender)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: [p.fullName, p.position, p.login, await hashPassword(password), p.role, p.language, p.gender],
     });
     lines.push(`${p.role.padEnd(9)} ${p.login.padEnd(9)} ${password}`);
   }

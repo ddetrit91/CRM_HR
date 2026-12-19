@@ -7,7 +7,7 @@ function form(data: Record<string, string>) {
   return fd;
 }
 
-const base = { fullName: 'Тест Тестов', position: 'QA', login: 'tester', password: 'longenough1', role: 'employee', language: 'ru', seat: '' };
+const base = { fullName: 'Тест Тестов', position: 'QA', login: 'tester', password: 'longenough1', role: 'employee', language: 'ru', gender: 'm', seat: '' };
 
 describe('employee form validation', () => {
   it('accepts valid data', () => {
@@ -25,6 +25,10 @@ describe('employee form validation', () => {
       expect(r.errors.password).toBe('passwordShort');
       expect(r.errors.login).toBe('loginFormat');
     }
+  });
+  it('accepts only m or f for gender', () => {
+    expect(parseEmployeeForm(form({ ...base, gender: 'f' }), { passwordRequired: true }).ok).toBe(true);
+    expect(parseEmployeeForm(form({ ...base, gender: 'x' }), { passwordRequired: true }).ok).toBe(false);
   });
   it('rejects unknown roles', () => {
     expect(parseEmployeeForm(form({ ...base, role: 'root' }), { passwordRequired: true }).ok).toBe(false);

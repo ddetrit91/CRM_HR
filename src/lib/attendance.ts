@@ -155,13 +155,14 @@ export async function hasWorkdayToday(employeeId: number, now = new Date()): Pro
   return res.rows.length > 0;
 }
 
-export type TodayInfo = { cameAt: string; lateMinutes: number; closed: boolean; outReason: Reason | null };
+export type TodayInfo = { cameAt: string; lateMinutes: number; closed: boolean; outReason: Reason | null; outSince: string | null };
 
 // Today's facts for everyone, for the manager's view only.
 export async function getTodayByEmployee(now = new Date()): Promise<Map<number, TodayInfo>> {
   const res = await (await db()).execute({
     sql: `SELECT w.employee_id, w.came_at, w.late_minutes, w.closed,
-            (SELECT reason FROM absences a WHERE a.workday_id = w.id AND a.to_at IS NULL ORDER BY a.id DESC LIMIT 1) AS out_reason
+            (SELECT reason FROM absences a WHERE a.workday_id = w.id AND a.to_at IS NULL ORDER BY a.id DESC LIMIT 1) AS out_reason,
+            (SELECT from_at FROM absences a WHERE a.workday_id = w.id AND a.to_at IS NULL ORDER BY a.id DESC LIMIT 1) AS out_since
           FROM workdays w WHERE w.date = ?`,
     args: [localDate(now)],
   });
@@ -173,6 +174,7 @@ export async function getTodayByEmployee(now = new Date()): Promise<Map<number, 
         lateMinutes: Number(r.late_minutes),
         closed: r.closed != null,
         outReason: str(r.out_reason) as Reason | null,
+        outSince: str(r.out_since),
       },
     ]),
   );

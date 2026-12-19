@@ -98,24 +98,29 @@ export function moveAlong(pos: Pt, path: Pt[], step: number): { pos: Pt; path: P
 // ---------- a person walking around the office ----------
 
 export type PlanState = { pos: Pt; path: Pt[]; dwell: number };
-export type PlanWorld = { seat: Pt | null; zones: Rect[]; seats: Pt[] };
+export type PlanWorld = { seat: Pt | null; zones: Rect[]; seats: Pt[]; walls?: Rect[] };
 
 export const DOOR: Pt = { x: 50, y: 97 };
 export const PLAN_STEP = 9; // percent per tick (3 seconds)
 
 const sameDesk = (a: Pt, b: Pt) => a.x === b.x && a.y === b.y;
-const otherDesks = (world: PlanWorld): Rect[] =>
-  world.seats.filter((s) => !world.seat || !sameDesk(s, world.seat)).map(deskRect);
+// People walk around other desks and through doorways, never through room walls.
+const obstacles = (world: PlanWorld): Rect[] => [
+  ...world.seats.filter((s) => !world.seat || !sameDesk(s, world.seat)).map(deskRect),
+  ...(world.walls ?? []),
+  // the tabletop in front of one's own chair, so the chair is reached from behind or from the side
+  ...(world.seat ? [{ x: world.seat.x - 5.5, y: world.seat.y + 1.5, w: 11, h: 6 }] : []),
+];
 
-// A spot inside a room, in its lower part so the room's name stays readable.
+// A spot inside a room on the side of the open office; the furniture stands along the outer wall.
 export function roomSpot(zone: Rect, rng: Rng): Pt {
-  return { x: zone.x + zone.w * (0.2 + 0.6 * rng()), y: zone.y + zone.h * (0.55 + 0.3 * rng()) };
+  return { x: zone.x + zone.w * (0.2 + 0.6 * rng()), y: zone.y + zone.h * (zone.y > 50 ? 0.15 + 0.2 * rng() : 0.65 + 0.2 * rng()) };
 }
 
 // A person who has just come in through the door and walks to their desk.
 export function enterOffice(world: PlanWorld): PlanState {
   const goal = world.seat ?? DOOR;
-  return { pos: DOOR, path: findPath(DOOR, goal, otherDesks(world)), dwell: 0 };
+  return { pos: DOOR, path: findPath(DOOR, goal, obstacles(world)), dwell: 0 };
 }
 
 export function sitDown(world: PlanWorld): PlanState {
@@ -135,7 +140,7 @@ export function planTick(state: PlanState, world: PlanWorld, rng: Rng): PlanStat
   if (goBack) target = world.seat!;
   else if (world.zones.length) target = roomSpot(world.zones[Math.floor(rng() * world.zones.length)], rng);
   else return { ...state, dwell: 3 };
-  return { pos: state.pos, path: findPath(state.pos, target, otherDesks(world)), dwell: 0 };
+  return { pos: state.pos, path: findPath(state.pos, target, obstacles(world)), dwell: 0 };
 }
 
 // ---------- a person outside: driving or walking around the city ----------

@@ -13,7 +13,7 @@ export default async function EditOfficePage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">{t('editTitle')}</h1>
+        <h1 className="title">{t('editTitle')}</h1>
         <Link href="/office" className="btn btn-ghost">{t('back')}</Link>
       </div>
       <PlanEditor

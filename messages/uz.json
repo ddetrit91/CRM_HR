@@ -1,7 +1,9 @@
 {
   "app": {
     "name": "Ofis-CRM",
-    "tagline": "Ofisda kim qayerda — bir qarashda"
+    "tagline": "Ofisda kim qayerda — bir qarashda",
+    "picture": "Ofis maketi: odam bor joyda chiroq yonadi",
+    "scroll": "Pastga aylantiring: ofisning bir kuni ko‘z oldingizdan o‘tadi."
   },
   "login": {
     "title": "Kirish",
@@ -23,7 +25,11 @@
     "requests": "Arizalar",
     "clients": "Mijozlar",
     "map": "Shahar xaritasi",
-    "reports": "Hisobotlar"
+    "reports": "Hisobotlar",
+    "menu": "Bo‘limlar",
+    "skip": "Asosiy qismga o‘tish",
+    "more": "Yana",
+    "close": "Yopish"
   },
   "dashboard": {
     "title": "Kim qayerda",
@@ -33,7 +39,13 @@
     "reopen": "Kunni qaytarish",
     "missingTitle": "09:05 dan keyin belgilanmaganlar",
     "lateTitle": "Kechikib kelganlar",
-    "cameAt": "soat {time} da keldi"
+    "cameAt": "soat {time} da keldi",
+    "headline": "{in, plural, =0 {Ofisda hech kim yo‘q} other {Ofisda # kishi}}{out, plural, =0 {} other {, # kishi chiqqan}}",
+    "atSeat": "{seat}-joy",
+    "outSince": "{reason}, {time} dan beri",
+    "dayDone": "Ish kuni tugagan",
+    "notMarked": "Bugun belgilanmagan",
+    "pickHint": "Maketda topish uchun odamni bosing."
   },
   "employees": {
     "title": "Xodimlar",
@@ -49,11 +61,15 @@
     "passwordHintEdit": "O‘zgartirmaslik uchun bo‘sh qoldiring",
     "role": "Rol",
     "language": "Interfeys tili",
+    "gender": "Jins",
+    "male": "Erkak",
+    "female": "Ayol",
     "seat": "Ish joyi",
     "noSeat": "Joysiz",
     "save": "Saqlash",
     "cancel": "Bekor qilish",
-    "seatTakenSuffix": "band"
+    "seatTakenSuffix": "band",
+    "search": "Ism, lavozim yoki joy"
   },
   "roles": {
     "admin": "Admin",
@@ -111,7 +127,6 @@
     "arrive": "Men keldim",
     "leave": "Chiqdim",
     "return": "Qaytdim",
-    "finish": "Kunni yakunlash",
     "chooseReason": "Nima sababdan chiqyapsiz?",
     "dayClosed": "Ish kuni yakunlandi. Uni faqat rahbar qaytara oladi.",
     "noRequests": "Sizga biriktirilgan ochiq arizalar yo‘q.",
@@ -120,7 +135,7 @@
     "noHistory": "Hozircha qaydlar yo‘q",
     "came": "Keldi",
     "left": "Ketdi",
-    "late": "{minutes} daqiqa kechikdi",
+    "late": "{span} kechikdi",
     "onTime": "O‘z vaqtida",
     "notMarked": "belgilanmagan",
     "minutes": "{minutes} daqiqa",
@@ -128,7 +143,16 @@
     "finishWork": "Ishni tugatish",
     "finishConfirm": "Ish kuni tugaydi, ketish vaqti saqlanadi. Kunni faqat rahbar qaytara oladi.",
     "finishYes": "Ha, ishni tugatish",
-    "cancel": "Bekor qilish"
+    "cancel": "Bekor qilish",
+    "inOffice": "Ofisda",
+    "today": "Bugun",
+    "hours": "{h} soat {m} daqiqa",
+    "since": "Soat {time} dan beri ofisda",
+    "outSince": "{reason}, {time} dan beri",
+    "doneAt": "Ish kuni soat {time} da tugadi",
+    "notYet": "Bugun kelish belgilanmagan",
+    "worked": "Bugun ofisda",
+    "finishTitle": "Ish kunini tugatasizmi?"
   },
   "reasons": {
     "lunch": "Tushlik",
@@ -175,7 +199,10 @@
     "summaryLabel": "Xulosa",
     "roster": "Joylashuv",
     "zonesTitle": "Xonalar",
-    "live": "Onlayn: {count}"
+    "live": "Onlayn: {count}",
+    "sceneLabel": "Ofis maketi: odam bor joyda chiroq yonadi",
+    "freeSeats": "Bo‘sh joylar",
+    "preview": "Xodimlar rejani shunday ko‘radi"
   },
   "clients": {
     "title": "Mijozlar",
@@ -189,9 +216,11 @@
     "save": "Saqlash",
     "cancel": "Bekor qilish",
     "edit": "O‘zgartirish",
-    "addRequest": "Ariza",
+    "addRequest": "Yangi ariza",
     "requestsCount": "Arizalar: {count}",
-    "empty": "Hozircha mijozlar yo‘q"
+    "empty": "Hozircha mijozlar yo‘q",
+    "search": "Ism, telefon yoki manzil",
+    "firstStep": "Birinchi mijozni qo‘shing, keyin unga ariza yaratish mumkin bo‘ladi."
   },
   "map": {
     "label": "Xarita",
@@ -212,18 +241,28 @@
     "status": "Holat",
     "due": "Muddat",
     "noDue": "ko‘rsatilmagan",
-    "overdue": "muddati o‘tgan",
     "save": "Saqlash",
     "cancel": "Bekor qilish",
-    "edit": "Ochish",
-    "assign": "Tayinlash",
     "all": "Hammasi",
     "filterExecutor": "Mas’ul",
     "anyExecutor": "Istalgan",
     "unassigned": "Tayinlanmagan",
-    "apply": "Ko‘rsatish",
-    "empty": "Arizalar yo‘q",
-    "address": "Chiqish manzili"
+    "address": "Chiqish manzili",
+    "search": "Mavzu, mijoz yoki manzil",
+    "dueToday": "Muddat bugun",
+    "dueTomorrow": "Muddat ertaga",
+    "dueOn": "Muddat: {date}",
+    "late": "{days} kunga kechikkan",
+    "noDueLine": "Muddat ko‘rsatilmagan",
+    "lateCount": "{count} ta ariza muddati o‘tgan",
+    "ofClient": "Mijoz: {name}",
+    "reset": "Barcha arizalarni ko‘rsatish",
+    "emptyFilter": "Bu tanlovga mos ariza yo‘q.",
+    "emptyAll": "Hozircha ariza yo‘q. Birinchisini yarating.",
+    "emptyMine": "Sizga hozircha ariza biriktirilmagan.",
+    "back": "Barcha arizalar",
+    "call": "Qo‘ng‘iroq qilish",
+    "setStatus": "Ish qanday ketayotganini belgilang"
   },
   "reqStatus": {
     "new": "Yangi",
@@ -244,12 +283,13 @@
     "phone": "Telefon kabinasi"
   },
   "arrive": {
-    "title": "Xayrli tong, {name}!",
-    "intro": "Davom etish uchun kelganingizni belgilang.",
+    "title": "Assalomu alaykum, {name}!",
+    "intro": "Kelganingizni belgilang, ish joyingizda chiroq yonadi.",
     "yourSeat": "Sizning ish joyingiz",
     "noSeat": "Joy tayinlanmagan",
-    "lateWarning": "Hozir 09:05 dan keyin: kelish {minutes} daq kechikish bilan yoziladi.",
-    "button": "Men keldim"
+    "lateWarning": "Hozir 09:05 dan keyin: kelish {span} kechikish bilan yoziladi.",
+    "button": "Men keldim",
+    "seatLine": "Sizning joyingiz: {seat}"
   },
   "cityMap": {
     "title": "Shahar xaritasi",
@@ -258,7 +298,7 @@
     "request": "Ariza: {title}",
     "people": "Hozir xaritada",
     "nobody": "Hozircha hech kim joylashuvni yubormayapti.",
-    "hintAdmin": "Namoyish uchun taqlidni yoqing: npm run sim -- on --demo",
+    "hintAdmin": "Odam kelganini belgilab, joylashuvni yuborishni yoqqan holda ofisdan chiqqanda shu yerda ko‘rinadi.",
     "source": {
       "sim": "taqlid",
       "sensor": "datchik",
@@ -266,7 +306,8 @@
     },
     "label": "Xodimlar ko‘rsatilgan shahar xaritasi",
     "inOffice": "ofisda (“Ofis rejasi”ga qarang)",
-    "legend": "Joylashuv faqat kelgandan ketgunga qadar ko‘rsatiladi."
+    "legend": "Joylashuv faqat kelgandan ketgunga qadar ko‘rsatiladi.",
+    "find": "Xaritada ko‘rish uchun ismni bosing."
   },
   "reports": {
     "title": "Hisobotlar",
@@ -293,6 +334,56 @@
     "ruleOffice": "Ofisda = kelgandan ketgunga qadar, ofisdan tashqarida bo‘lgan vaqtsiz.",
     "ruleOut": "Ofisdan tashqarida = tushlik, ariza bo‘yicha chiqish va shaxsiy. “Ishni tugatish” — bu ketish, tashqarida bo‘lish emas.",
     "ruleLate": "Kechikish 09:00 dan hisoblanadi, agar kelish 09:05 dan keyin bo‘lsa va faqat ish kunlari.",
-    "ruleOpen": "Tugamagan bugungi kun hozirgi vaqtgacha hisoblanadi. Yopish unutilgan kunda soatlar yo‘q (chiziqcha)."
+    "ruleOpen": "Tugamagan bugungi kun hozirgi vaqtgacha hisoblanadi. Yopish unutilgan kunda soatlar yo‘q (chiziqcha).",
+    "todayTitle": "Bugun soatlar bo‘yicha",
+    "todayEmpty": "Bugun hali hech kim belgilanmagan.",
+    "legendIn": "ofisda",
+    "legendOut": "ofisdan tashqarida",
+    "quickToday": "Bugun",
+    "quickWeek": "Shu hafta",
+    "quickMonth": "Shu oy",
+    "quickPrev": "O‘tgan oy",
+    "badRange": "Boshlanish sanasi tugashidan oldin bo‘lsin",
+    "preparing": "Fayl tayyorlanmoqda",
+    "period": "Davr"
+  },
+  "day": {
+    "before": "Soat sakkiz yarim. Birinchilar keldi, joylarida chiroq yonmoqda.",
+    "morning": "Ertalab soat to‘qqiz. Har kim kelganini bir bosishda belgilaydi.",
+    "work": "Kim joyida, kim ariza bo‘yicha ketgani ko‘rinib turadi.",
+    "lunch": "Tushlik. Hech kim yo‘q joyda chiroq o‘chadi.",
+    "afternoon": "Hamma yana joyida. Vaqt o‘zi hisoblanadi.",
+    "evening": "Kechqurun. Kunlik hisobotni yuklab olish qoldi, xolos."
+  },
+  "toast": {
+    "close": "Xabarni yopish",
+    "employeeSaved": "Xodim saqlandi: {name}",
+    "clientSaved": "Mijoz saqlandi: {name}",
+    "requestSaved": "Ariza saqlandi: {name}",
+    "assigned": "Mas’ul tayinlandi: {name}",
+    "unassigned": "Mas’ul olib tashlandi",
+    "statusChanged": "Holat o‘zgardi: {name}",
+    "reopened": "Kun qaytarildi: {name}",
+    "arrived": "Kelish belgilandi: {time}",
+    "returned": "Qaytish belgilandi: {time}",
+    "left": "Chiqish belgilandi: {time}",
+    "finished": "Ish kuni tugadi: {time}",
+    "downloaded": "Hisobot yuklab olindi",
+    "failed": "Bajarilmadi. Sahifani yangilab, qayta urinib ko‘ring",
+    "offline": "Server bilan aloqa yo‘q. Ma’lumotlar eskirgan bo‘lishi mumkin",
+    "online": "Aloqa tiklandi"
+  },
+  "search": {
+    "found": "Topildi: {count}",
+    "nothing": "“{q}” bo‘yicha hech narsa topilmadi.",
+    "clear": "Qidiruvni tozalash"
+  },
+  "lost": {
+    "title": "Bu yerda chiroq yonmaydi",
+    "text": "Bunday sahifa yo‘q yoki sizga ochiq emas.",
+    "home": "Bosh sahifaga",
+    "errorTitle": "Sahifa ochilmadi",
+    "errorText": "Yuklashda xatolik yuz berdi. Qaydlar va yozuvlar joyida.",
+    "retry": "Qayta urinish"
   }
 }

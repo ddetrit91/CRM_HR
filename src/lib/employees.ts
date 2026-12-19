@@ -5,6 +5,7 @@ import { ensurePlan } from './office-plan';
 export type Role = 'admin' | 'employee';
 export type Status = 'off' | 'out' | 'in';
 export type Lang = 'ru' | 'uz';
+export type Gender = 'm' | 'f';
 
 export type Employee = {
   id: number;
@@ -13,12 +14,13 @@ export type Employee = {
   login: string;
   role: Role;
   language: Lang;
+  gender: Gender;
   seatId: number | null;
   seatLabel: string | null;
   status: Status;
 };
 
-const SELECT = `SELECT e.id, e.full_name, e.position, e.login, e.role, e.language, e.seat_id, e.status, s.label || COALESCE(' · ' || s.pc, '') AS seat_label
+const SELECT = `SELECT e.id, e.full_name, e.position, e.login, e.role, e.language, e.gender, e.seat_id, e.status, s.label || COALESCE(', ' || s.pc, '') AS seat_label
   FROM employees e LEFT JOIN seats s ON s.id = e.seat_id`;
 
 type Row = Record<string, unknown>;
@@ -31,6 +33,7 @@ function toEmployee(r: Row): Employee {
     login: String(r.login),
     role: r.role as Role,
     language: r.language as Lang,
+    gender: r.gender === 'f' ? 'f' : 'm',
     seatId: r.seat_id == null ? null : Number(r.seat_id),
     seatLabel: r.seat_label == null ? null : String(r.seat_label),
     status: r.status as Status,
@@ -83,14 +86,15 @@ export type EmployeeInput = {
   login: string;
   role: Role;
   language: Lang;
+  gender: Gender;
   seatId: number | null;
 };
 
 export async function createEmployee(input: EmployeeInput, passwordHash: string): Promise<number> {
   const res = await (await db()).execute({
-    sql: `INSERT INTO employees (full_name, position, login, password_hash, role, language, seat_id)
-          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    args: [input.fullName, input.position, input.login, passwordHash, input.role, input.language, input.seatId],
+    sql: `INSERT INTO employees (full_name, position, login, password_hash, role, language, gender, seat_id)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [input.fullName, input.position, input.login, passwordHash, input.role, input.language, input.gender, input.seatId],
   });
   return Number(res.lastInsertRowid);
 }
@@ -98,9 +102,9 @@ export async function createEmployee(input: EmployeeInput, passwordHash: string)
 export async function updateEmployee(id: number, input: EmployeeInput, passwordHash: string | null) {
   const client = await db();
   await client.execute({
-    sql: `UPDATE employees SET full_name = ?, position = ?, login = ?, role = ?, language = ?, seat_id = ?
+    sql: `UPDATE employees SET full_name = ?, position = ?, login = ?, role = ?, language = ?, gender = ?, seat_id = ?
           WHERE id = ?`,
-    args: [input.fullName, input.position, input.login, input.role, input.language, input.seatId, id],
+    args: [input.fullName, input.position, input.login, input.role, input.language, input.gender, input.seatId, id],
   });
   if (passwordHash) {
     await client.execute({ sql: 'UPDATE employees SET password_hash = ? WHERE id = ?', args: [passwordHash, id] });

@@ -9,7 +9,7 @@ export type PlanSeat = {
   pc: string;
   x: number;
   y: number;
-  occupant: { id: number; fullName: string; position: string; status: Status } | null;
+  occupant: { id: number; fullName: string; position: string; status: Status; female: boolean } | null;
 };
 export type PlanZone = { id: number; kind: ZoneKind; name: string; x: number; y: number; w: number; h: number };
 export type Plan = { imageUrl: string | null; generation: number; seats: PlanSeat[]; zones: PlanZone[] };
@@ -121,7 +121,7 @@ export async function getPlan(): Promise<Plan> {
   await ensurePlan();
   const client = await db();
   const [seats, zones, meta] = await Promise.all([
-    client.execute(`SELECT s.id, s.label, s.pc, s.x, s.y, e.id AS emp_id, e.full_name, e.position, e.status
+    client.execute(`SELECT s.id, s.label, s.pc, s.x, s.y, e.id AS emp_id, e.full_name, e.position, e.status, e.gender
       FROM seats s LEFT JOIN employees e ON e.seat_id = s.id ORDER BY CAST(s.label AS INTEGER), s.label`),
     client.execute('SELECT id, kind, name, x, y, w, h FROM zones ORDER BY id'),
     client.execute('SELECT image_file, image_ver, generation FROM office_plan WHERE id = 1'),
@@ -141,7 +141,7 @@ export async function getPlan(): Promise<Plan> {
         occupant:
           x.emp_id == null
             ? null
-            : { id: Number(x.emp_id), fullName: String(x.full_name), position: String(x.position), status: x.status as Status },
+            : { id: Number(x.emp_id), fullName: String(x.full_name), position: String(x.position), status: x.status as Status, female: x.gender === 'f' },
       };
     }),
     zones: zones.rows.map((r) => {

@@ -1,0 +1,47 @@
+<!doctype html><html lang="ru" data-start="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Б. Линии метро</title>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:wght@400..800&display=swap" rel="stylesheet"><script src="common.js"></script>
+<style>
+:root{--bg:#fff;--ink:#0b1f3f;--soft:#52627c;--grid:#e3e9f2;--area:#eef3fa;--head:#0a4da2;--headt:#fff;--red:#d8232a;--blue:#0a4da2;--green:#008a4b;--yellow:#f0a800;--violet:#7a3f9d;--teal:#0089a3}
+.dark{--bg:#071a35;--ink:#f1f6ff;--soft:#9fb4d3;--grid:#17345d;--area:#0e2850;--head:#0a4da2;--red:#ff5a5f;--blue:#5aa2ff;--green:#34c98a;--yellow:#ffc53d;--violet:#c08be6;--teal:#3fc5dd}
+*{box-sizing:border-box;margin:0}body{font:500 17px/1.35 "Sofia Sans Semi Condensed",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--head);color:var(--headt);display:flex;align-items:center;gap:30px;padding:0 40px;min-height:68px;flex-wrap:wrap}header b{font-size:24px;font-weight:800}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:8px 13px;border-radius:99px}nav :first-child{background:#fff;color:#0a4da2;font-weight:700}header time{margin-left:auto;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+main{padding:34px 40px 100px;max-width:1500px;margin:auto}.top{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+h1{font-size:clamp(40px,5vw,68px);font-weight:800;line-height:.95;letter-spacing:-.02em}.late{display:flex;gap:12px;align-items:center;font-size:19px}.late i{width:30px;height:30px;border:7px solid var(--red);border-radius:50%}
+h2{font-size:34px;font-weight:800;margin:44px 0 12px;letter-spacing:-.01em}.scroll{overflow-x:auto}.scroll svg{display:block;width:100%;min-width:860px}
+text{font-family:"Sofia Sans Semi Condensed",sans-serif}@media(max-width:700px){main,header{padding-left:16px;padding-right:16px}}
+</style>
+<header><b>Офис-CRM</b><nav></nav><time>13:24</time></header>
+<main><div class="top"><h1>Кто где сейчас</h1><p class="late"><i></i><span><b>Жасур не отметился.</b> Опоздание уже 264 мин</span></p></div>
+<div class="scroll" id="day" style="margin-top:22px"></div><h2>План офиса</h2><div class="scroll" id="plan"></div></main>
+<script>
+document.querySelector('nav').innerHTML=NAV.map(n=>`<a>${n}</a>`).join('');
+const LC=['red','blue','green','yellow','violet','teal'].map(c=>`var(--${c})`);
+function draw(){
+ const L=270,R=1270,X=t=>L+(t-8.5)/(18.25-8.5)*(R-L),RH=74;let s='';
+ for(let h=9;h<=18;h++)s+=`<path d="M${X(h)} 34V${50+RH*6}" stroke="var(--grid)" stroke-width="2"/><text x="${X(h)}" y="20" text-anchor="middle" font-size="18" font-weight="700" fill="var(--soft)">${h}:00</text>`;
+ PEOPLE.forEach((p,i)=>{const y=82+i*RH,c=LC[i],st=(x,r=10)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--bg)" stroke="${c}" stroke-width="6"/>`;
+  s+=`<text x="0" y="${y-2}" font-size="22" font-weight="800" fill="var(--ink)">${p.name}</text><text x="0" y="${y+19}" font-size="17" fill="var(--soft)">${p.where}</text>`;
+  if(!p.came){s+=`<path d="M${X(9)} ${y}H${X(18)}" stroke="var(--grid)" stroke-width="14" stroke-linecap="round"/><circle cx="${X(9)}" cy="${y}" r="10" fill="var(--bg)" stroke="var(--soft)" stroke-width="5"/><text x="${X(9)+24}" y="${y+6}" font-size="17" font-weight="700" fill="var(--red)">Ещё не пришёл</text>`;return}
+  s+=`<path d="M${X(NOW)} ${y}H${X(18)}" stroke="var(--grid)" stroke-width="14" stroke-linecap="round"/>`;
+  let t=p.came,pen='',ev='';p.out.forEach(([a,b,n])=>{pen+=`<path d="M${X(t)} ${y}H${X(a)}" stroke="${c}" stroke-width="14"/>`;const e=b??NOW;const dy=-22;pen+=`<path d="M${X(a)} ${y}l12 ${dy}H${X(e)-(b?12:0)}${b?`l12 ${-dy}`:''}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round" stroke-dasharray="2 11" stroke-linecap="round"/>`;ev+=st(X(a),8)+(b?st(X(b),8):'')+`<text x="${X(a)+(b?(X(b)-X(a))/2:-14)}" y="${b?y-30:y+31}" text-anchor="${b?'middle':'end'}" font-size="16" font-weight="700" fill="var(--ink)">${n} ${hm(a)}</text>`;t=b});
+  if(t)pen+=`<path d="M${X(t)} ${y}H${X(NOW)}" stroke="${c}" stroke-width="14"/>`;
+  s+=pen+ev+st(X(p.came),11)+`<text x="${X(p.came)}" y="${y+32}" text-anchor="middle" font-size="17" font-weight="800" fill="${p.late?'var(--red)':'var(--ink)'}">${hm(p.came)}</text>`;
+  const oy=p.state==='out'?y-22:y;s+=`<circle cx="${X(NOW)}" cy="${oy}" r="19" fill="${c}" stroke="var(--bg)" stroke-width="4"/><text x="${X(NOW)}" y="${oy+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${i===3?'#0b1f3f':document.documentElement.classList.contains('dark')?'#071a35':'#fff'}">${p.name.split(' ').map(w=>w[0]).join('')}</text>`;});
+ s=`<path d="M${X(NOW)} 34V${50+RH*6}" stroke="var(--ink)" stroke-width="2"/>`+s;
+ day.innerHTML=`<svg viewBox="0 0 1290 ${64+RH*6}" role="img" aria-label="День сотрудников как линии метро">${s}</svg>`;
+ // plan as a transport diagram
+ const k=78,u=(x,y)=>[30+x*k,20+y*k];let g='';const RC={meeting:'violet',reception:'green',kitchen:'yellow',director:'red',storage:'soft',restroom:'teal',server:'blue'};
+ g+=`<rect x="18" y="8" width="${14.5*k+24}" height="${10*k+24}" rx="34" fill="var(--area)"/><rect x="${30+6.2*k}" y="${10*k+20}" width="${2.1*k}" height="14" fill="var(--bg)"/><text x="${30+7.25*k}" y="${9.75*k+20}" text-anchor="middle" font-size="19" font-weight="800" fill="var(--ink)">Вход</text>`;
+ ROOMS.forEach(r=>{const [x,y]=u(r.x,r.y),c=`var(--${RC[r.k]})`,top=r.y<5;g+=`<rect x="${x+10}" y="${y+10}" width="${r.w*k-20}" height="${r.d*k-20}" rx="22" fill="var(--bg)"/><text x="${x+32}" y="${y+46}" font-size="25" font-weight="800" fill="var(--ink)">${r.n}</text>`;
+  const sy=top?y+r.d*k-10:y+10,cx=x+r.w*k/2;g+=`<path d="M${x+32} ${sy}H${x+r.w*k-32}" stroke="${c}" stroke-width="14" stroke-linecap="round"/>`;g+=`<circle cx="${cx}" cy="${sy}" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/>`});
+ const ay=u(0,3.3)[1],by=u(0,5.32)[1]+20,cy=u(0,7.45)[1]+2;
+ DESKS.forEach(q=>{const p=PEOPLE[q.n-1],[x,y]=u(q.x,q.y+(q.n>6?.12:-.02));const here=p&&p.id===4;const c=p?LC[p.id-1]:'var(--grid)';g+=`<rect x="${x}" y="${y}" width="128" height="92" rx="16" fill="${here?c:'var(--bg)'}" stroke="${c}" stroke-width="5" ${p&&!here?'stroke-dasharray="2 10" stroke-linecap="round"':''}/><text x="${x+16}" y="${y+38}" font-size="27" font-weight="800" fill="${here?'#0b1f3f':'var(--ink)'}">${q.n}</text><text x="${x+112}" y="${y+36}" text-anchor="end" font-size="16" font-weight="700" fill="${here?'#0b1f3f':'var(--soft)'}">ПК-${String(q.n).padStart(2,'0')}</text><text x="${x+16}" y="${y+72}" font-size="20" font-weight="700" fill="${here?'#0b1f3f':p?'var(--ink)':'var(--soft)'}">${p?first(p):'Свободно'}</text>`});
+ // trips of people from desk to room
+ const trip=(q,r,c)=>{const [x]=u(q.x+.82,0),yy=u(0,q.y)[1]-2,ty=u(0,r.y+r.d)[1]-10,tx=u(r.x+r.w/2,0)[0];return `<path d="M${x} ${yy}V${ty+46}Q${x} ${ty+28} ${x+(tx>x?18:-18)} ${ty+28}H${tx-(tx>x?18:-18)}Q${tx} ${ty+28} ${tx} ${ty+10}" fill="none" stroke="${c}" stroke-width="7"/>`};
+ g+=trip(DESKS[4],ROOMS[0],LC[4]);
+ const train=(x,y,p)=>`<g transform="translate(${x} ${y})"><circle r="25" fill="${LC[p.id-1]}" stroke="var(--bg)" stroke-width="5"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="${document.documentElement.classList.contains('dark')?'#071a35':'#fff'}">${p.name.split(' ').map(w=>w[0]).join('')}</text><text x="36" y="7" font-size="21" font-weight="800" fill="var(--ink)">${first(p)}</text></g>`;
+ g+=train(u(1.5,0)[0],u(0,1.65)[1],PEOPLE[4])+train(u(12,0)[0],u(0,1.65)[1],PEOPLE[0]);
+ plan.innerHTML=`<svg viewBox="0 0 ${14.5*k+60} ${10*k+50}" role="img" aria-label="План офиса как схема">${g}</svg>`;
+}
+</script></html>

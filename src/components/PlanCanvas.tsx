@@ -3,21 +3,21 @@
 import type { ReactNode, Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import ZoneFurniture from './ZoneFurniture';
-import { DOOR_GAP, PLAN_ASPECT, ZONE_ICON, type ZoneKind } from '@/lib/plan-layout';
+import { DOOR_GAP, PLAN_ASPECT, type ZoneKind } from '@/lib/plan-layout';
 
 // Each kind of room gets its own tint, so the plan reads at a glance.
 // Classes are written out in full so Tailwind can see them.
-const TONE: Record<ZoneKind, { box: string; chip: string; ink: string }> = {
-  kitchen: { box: 'border-warn/60 bg-warn/10', chip: 'bg-warn/20 text-warn', ink: 'text-warn' },
-  meeting: { box: 'border-accent/60 bg-accent/10', chip: 'bg-accent/20 text-accent', ink: 'text-accent' },
-  restroom: { box: 'border-off/70 bg-off/15', chip: 'bg-off/25 text-muted', ink: 'text-muted' },
-  reception: { box: 'border-ok/60 bg-ok/10', chip: 'bg-ok/20 text-ok', ink: 'text-ok' },
-  server: { box: 'border-danger/50 bg-danger/10', chip: 'bg-danger/20 text-danger', ink: 'text-danger' },
-  lounge: { box: 'border-ok/50 bg-ok/10', chip: 'bg-ok/20 text-ok', ink: 'text-ok' },
-  director: { box: 'border-accent/60 bg-accent/10', chip: 'bg-accent/20 text-accent', ink: 'text-accent' },
-  print: { box: 'border-off/70 bg-off/15', chip: 'bg-off/25 text-muted', ink: 'text-muted' },
-  storage: { box: 'border-off/70 bg-off/15', chip: 'bg-off/25 text-muted', ink: 'text-muted' },
-  phone: { box: 'border-accent/50 bg-accent/10', chip: 'bg-accent/20 text-accent', ink: 'text-accent' },
+const TONE: Record<ZoneKind, { box: string; ink: string }> = {
+  kitchen: { box: 'border-warn/60 bg-warn/10', ink: 'text-warn' },
+  meeting: { box: 'border-accent/60 bg-accent/10', ink: 'text-accent' },
+  restroom: { box: 'border-off/70 bg-off/15', ink: 'text-muted' },
+  reception: { box: 'border-ok/60 bg-ok/10', ink: 'text-ok' },
+  server: { box: 'border-danger/50 bg-danger/10', ink: 'text-danger' },
+  lounge: { box: 'border-ok/50 bg-ok/10', ink: 'text-ok' },
+  director: { box: 'border-accent/60 bg-accent/10', ink: 'text-accent' },
+  print: { box: 'border-off/70 bg-off/15', ink: 'text-muted' },
+  storage: { box: 'border-off/70 bg-off/15', ink: 'text-muted' },
+  phone: { box: 'border-accent/50 bg-accent/10', ink: 'text-accent' },
 };
 
 // The plan area. Seats and zones inside use percentages of this box, so they
@@ -67,9 +67,9 @@ export default function PlanCanvas({
             <span aria-hidden style={{ width: `${DOOR_GAP - 2}%` }} className="absolute -bottom-[5px] left-1/2 h-[5px] -translate-x-1/2 bg-surface" />
             <span
               aria-hidden
-              className="absolute -bottom-[1.55rem] left-1/2 -translate-x-1/2 text-[0.65rem] font-semibold uppercase tracking-wider text-muted"
+              className="absolute -bottom-[1.55rem] left-1/2 -translate-x-1/2 text-[0.65rem] font-medium text-muted"
             >
-              ⇧ {t('door')}
+              {t('door')}
             </span>
           </>
         )}
@@ -101,10 +101,7 @@ export function ZoneBox({
       } ${interactive ? 'cursor-move' : 'pointer-events-none'}`}
     >
       <ZoneFurniture kind={zone.kind} ink={tone.ink} />
-      <span aria-hidden className={`relative hidden size-7 sm:grid place-items-center rounded-full text-sm leading-none ${tone.chip}`}>
-        {ZONE_ICON[zone.kind]}
-      </span>
-      <span className="relative max-w-full break-words text-[0.65rem] font-semibold leading-tight text-text sm:text-xs">
+      <span className="relative max-w-full break-words text-[0.65rem] font-medium leading-tight text-text sm:text-xs">
         {zone.name || t(zone.kind)}
       </span>
     </div>

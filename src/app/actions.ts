@@ -15,6 +15,7 @@ import {
   listSeats,
   updateEmployee,
 } from '@/lib/employees';
+import { setFlash } from '@/lib/set-flash';
 import { parseEmployeeForm, type FieldErrors } from '@/lib/validation';
 
 async function setLocaleCookie(locale: 'ru' | 'uz') {
@@ -27,20 +28,20 @@ export async function setLocaleAction(formData: FormData) {
   revalidatePath('/', 'layout');
 }
 
-export type LoginState = { error?: 'invalid' | 'blocked' | 'required' };
+export type LoginState = { error?: 'invalid' | 'blocked' | 'required'; login?: string };
 
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const login = String(formData.get('login') ?? '').trim();
   const password = String(formData.get('password') ?? '');
-  if (!login || !password) return { error: 'required' };
+  if (!login || !password) return { error: 'required', login };
   if (login.length > 64 || password.length > 128) return { error: 'invalid' };
-  if (isBlocked(login)) return { error: 'blocked' };
+  if (isBlocked(login)) return { error: 'blocked', login };
   // Counted before the first await so parallel guesses cannot slip past the limit.
   registerFail(login);
 
   const found = await getAuthByLogin(login);
   const ok = await verifyPassword(password, found?.passwordHash ?? DUMMY_HASH);
-  if (!found || !ok) return { error: 'invalid' };
+  if (!found || !ok) return { error: 'invalid', login };
   clearFails(login);
   await createSession(found.id, found.passwordHash);
   const user = await getEmployee(found.id);
@@ -63,7 +64,7 @@ export async function saveEmployeeAction(
   const admin = await requireAdmin();
   // React resets the form after an action; return what was typed (never the password).
   const values = Object.fromEntries(
-    ['fullName', 'position', 'login', 'role', 'language', 'seat'].map((k) => [k, String(formData.get(k) ?? '')]),
+    ['fullName', 'position', 'login', 'role', 'language', 'gender', 'seat'].map((k) => [k, String(formData.get(k) ?? '')]),
   );
   const fail = (errors: FieldErrors): EmployeeFormState => ({ errors, values });
   const parsed = parseEmployeeForm(formData, { passwordRequired: id === null });
@@ -97,5 +98,6 @@ export async function saveEmployeeAction(
   }
   revalidatePath('/employees');
   revalidatePath('/dashboard');
+  await setFlash('employeeSaved', { name: v.fullName });
   redirect('/employees');
 }

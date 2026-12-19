@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import PasswordInput from './PasswordInput';
+import SubmitButton from './SubmitButton';
+import { useErrorFocus } from './useErrorFocus';
 import { saveEmployeeAction, type EmployeeFormState } from '@/app/actions';
 import type { Employee, Seat } from '@/lib/employees';
 
@@ -11,18 +14,19 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
   const roles = useTranslations('roles');
   const te = useTranslations('errors');
   const id = employee?.id ?? null;
-  const [state, action, pending] = useActionState<EmployeeFormState, FormData>(
+  const [state, action] = useActionState<EmployeeFormState, FormData>(
     saveEmployeeAction.bind(null, id),
     {},
   );
   const err = state.errors ?? {};
   const v = state.values;
+  const form = useErrorFocus(state);
 
   const field = (k: keyof typeof err) =>
     err[k] ? <p className="mt-1 text-sm text-danger" role="alert">{te(err[k] as string)}</p> : null;
 
   return (
-    <form action={action} className="card max-w-xl space-y-5 p-6">
+    <form ref={form} action={action} className="card max-w-xl space-y-5 p-6">
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('name')}</span>
         <input name="fullName" defaultValue={v?.fullName ?? employee?.fullName} required className="input" />
@@ -42,18 +46,16 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
           spellCheck={false}
           autoComplete="off"
           required
-          className="input font-mono"
+          className="input"
         />
         {field('login')}
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('password')}</span>
-        <input
+        <PasswordInput
           name="password"
-          type="password"
           autoComplete="new-password"
           required={id === null}
-          className="input"
           placeholder={id === null ? t('passwordHintNew') : t('passwordHintEdit')}
         />
         {field('password')}
@@ -76,6 +78,14 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
         </label>
       </div>
       <label className="block">
+        <span className="mb-1.5 block text-sm font-medium">{t('gender')}</span>
+        <select name="gender" defaultValue={v?.gender ?? employee?.gender ?? 'm'} className="input sm:max-w-xs">
+          <option value="m">{t('male')}</option>
+          <option value="f">{t('female')}</option>
+        </select>
+        {field('gender')}
+      </label>
+      <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('seat')}</span>
         <select name="seat" defaultValue={v?.seat ?? employee?.seatId ?? ''} className="input">
           <option value="">{t('noSeat')}</option>
@@ -83,7 +93,7 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
             const taken = s.takenBy !== null && s.takenBy !== id;
             return (
               <option key={s.id} value={s.id} disabled={taken}>
-                {s.label}{s.pc ? ` · ${s.pc}` : ''}{taken ? ` (${t('seatTakenSuffix')})` : ''}
+                {s.label}{s.pc ? `, ${s.pc}` : ''}{taken ? ` (${t('seatTakenSuffix')})` : ''}
               </option>
             );
           })}
@@ -91,7 +101,7 @@ export default function EmployeeForm({ employee, seats }: { employee: Employee |
         {field('seat')}
       </label>
       <div className="flex gap-3">
-        <button className="btn btn-primary" disabled={pending}>{pending ? '…' : t('save')}</button>
+        <SubmitButton>{t('save')}</SubmitButton>
         <Link href="/employees" className="btn btn-ghost">{t('cancel')}</Link>
       </div>
     </form>

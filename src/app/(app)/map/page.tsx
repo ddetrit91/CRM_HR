@@ -16,8 +16,8 @@ export default async function MapPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="mt-1 text-muted">{t('subtitle')}</p>
+        <h1 className="title">{t('title')}</h1>
+        <p className="lead">{t('subtitle')}</p>
       </div>
       <CityMap office={OFFICE_GEO} requests={pins} canSeeHint={user.role === 'admin'} />
     </section>
